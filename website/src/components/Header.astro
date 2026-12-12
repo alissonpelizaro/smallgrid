@@ -1,0 +1,201 @@
+---
+import Logo from './Logo.astro';
+import { SITE, url } from '../lib/site';
+
+const path = Astro.url.pathname;
+const links = [
+  { href: url('/why/'), label: 'Why it matters', match: url('/why/') },
+  { href: url('/docs/engine/overview/'), label: 'Engine', match: url('/docs/engine/') },
+  { href: url('/docs/community/overview/'), label: 'Community', match: url('/docs/community/') },
+  { href: url('/docs/'), label: 'Documentation', match: url('/docs/') },
+];
+const current = links.find((l) => l.label !== 'Documentation' && path.startsWith(l.match))?.label
+  ?? (path.startsWith(url('/docs/')) ? 'Documentation' : null);
+---
+
+<header class="site-header" data-pagefind-ignore>
+  <div class="bar wrap">
+    <a href={url('/')} class="home" aria-label="SmallGrid home"><Logo /></a>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      {
+        links.map((l) => (
+          <a href={l.href} aria-current={current === l.label ? 'page' : undefined}>
+            {l.label}
+          </a>
+        ))
+      }
+    </nav>
+    <div class="tools">
+      <button class="search" type="button" data-search-open aria-label="Lookup: search the documentation or a code">
+        <span class="lk-word">Lookup</span><span class="lk-hint">D3, 502, setpoint…</span><kbd>/</kbd>
+      </button>
+      <button class="shift" type="button" data-theme-toggle aria-label="Switch between light and dark theme">
+        <span class="to-night">Night shift</span><span class="to-day">Day shift</span>
+      </button>
+      <a class="source" href={SITE.repo}>Source ↗</a>
+      <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav" data-menu>Menu</button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--vellum);
+    border-bottom: var(--rule);
+    box-shadow: 0 3px 0 -1.5px var(--vellum), 0 4px 0 -1.5px var(--pencil);
+  }
+  .bar {
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    gap: 36px;
+  }
+  .home {
+    text-decoration: none;
+    flex: none;
+  }
+  .nav {
+    display: flex;
+    align-self: stretch;
+    margin-right: auto;
+  }
+  .nav a {
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    border-bottom: 4px solid transparent;
+    margin-bottom: -1.5px;
+    color: var(--graphite);
+    text-decoration: none;
+    font: 650 15px/1 var(--display);
+  }
+  .nav a:hover {
+    border-bottom-color: var(--pencil);
+  }
+  .nav a[aria-current='page'] {
+    border-bottom-color: var(--comms);
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font: 600 12.5px/1 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .tools button,
+  .tools a {
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: var(--graphite);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .tools button:hover,
+  .tools a:hover {
+    color: var(--comms);
+  }
+  .search {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    height: 36px;
+    padding: 0 6px 0 12px !important;
+    border: 1.5px solid var(--graphite) !important;
+    background: var(--sheet) !important;
+  }
+  .lk-word {
+    font-weight: 700;
+  }
+  .lk-hint {
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--graphite-3);
+    font-weight: 400;
+  }
+  .search kbd {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--pencil);
+    font: 600 12px/1 var(--mono);
+  }
+  :global([data-theme='dark']) .to-night,
+  :global(:root:not([data-theme='dark'])) .to-day {
+    display: none;
+  }
+  .menu {
+    display: none;
+  }
+
+  @media (max-width: 1080px) {
+    .search .lk-hint {
+      display: none;
+    }
+    .search {
+      gap: 0;
+      padding: 0 6px !important;
+    }
+    .shift {
+      display: none;
+    }
+  }
+  @media (max-width: 860px) {
+    .menu {
+      display: inline-block;
+    }
+    .source {
+      display: none;
+    }
+    .nav {
+      display: none;
+      position: absolute;
+      top: var(--header-h);
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      background: var(--vellum);
+      border-bottom: var(--rule);
+    }
+    .nav.open {
+      display: flex;
+    }
+    .nav a {
+      padding: 18px 24px;
+      border-bottom: var(--hair);
+      margin: 0;
+      font-size: 17px;
+    }
+    .nav a[aria-current='page'] {
+      border-bottom: var(--hair);
+      box-shadow: inset 4px 0 0 var(--comms);
+    }
+    .tools {
+      margin-left: auto;
+    }
+  }
+</style>
+
+<script>
+  const menu = document.querySelector<HTMLButtonElement>('[data-menu]');
+  const nav = document.getElementById('site-nav');
+  menu?.addEventListener('click', () => {
+    const open = nav!.classList.toggle('open');
+    menu.setAttribute('aria-expanded', String(open));
+  });
+  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+  });
+</script>

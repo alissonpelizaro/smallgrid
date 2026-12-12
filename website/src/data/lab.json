@@ -1,0 +1,616 @@
+{
+ "engine": "0.1.0",
+ "baseline_hours": 72.0,
+ "scenarios": [
+  {
+   "name": "normal",
+   "description": "Normal operations, no attack",
+   "inspired_by": "-",
+   "expected": [],
+   "fired": [],
+   "passed": true,
+   "alerts": []
+  },
+  {
+   "name": "s1_remote_setpoint",
+   "description": "Remote access software on the HMI; chemical dosing setpoint pushed far out of range",
+   "inspired_by": "Oldsmar, FL (2021)",
+   "expected": [
+    "D3",
+    "D6",
+    "D8"
+   ],
+   "fired": [
+    "D3",
+    "D6",
+    "D8"
+   ],
+   "passed": true,
+   "alerts": [
+    {
+     "detection": "D3",
+     "severity": "critical",
+     "title": "Process value set outside its safe limits",
+     "what": "10.10.0.10 set register 10 (Chlorine dosing setpoint (mg/L x100)) on 10.10.0.20 (unit 1) to 11100. Your safe range for this value is 100 to 300.",
+     "why": "If this value controls chemical dosing, tank levels or pumps, a wrong value can make the water unsafe or damage equipment.",
+     "steps": [
+      "Look at the HMI and confirm the current value. Ask the operator on duty if they changed it.",
+      "If nobody did, set it back to the normal value and switch that process to manual control.",
+      "Test the water now (for example chlorine residual and pH).",
+      "Disconnect remote access to the control system if you can do it safely.",
+      "Report it to CISA (report@cisa.gov or 1-888-282-0870) and tell your state drinking water program."
+     ],
+     "technique": {
+      "id": "T0836",
+      "name": "Modify Parameter"
+     },
+     "count": 1
+    },
+    {
+     "detection": "D6",
+     "severity": "high",
+     "title": "Remote access software in use",
+     "what": "10.10.0.10, a control system computer, contacted TeamViewer remote access servers (router15.teamviewer.com).",
+     "why": "TeamViewer lets someone outside take control of this computer. Remote access software on plant computers is one of the most common ways attackers reach water system controls.",
+     "steps": [
+      "Find out who installed or used TeamViewer on 10.10.0.10, and why.",
+      "If it is not approved, close it, uninstall it and disconnect this computer from the internet.",
+      "Change the passwords used on this computer.",
+      "If remote access is needed, use a VPN with multi-factor authentication, turned on only when needed."
+     ],
+     "technique": {
+      "id": "T0822",
+      "name": "External Remote Services"
+     },
+     "count": 2
+    },
+    {
+     "detection": "D8",
+     "severity": "high",
+     "title": "Control device talking to the internet",
+     "what": "Control device 10.10.0.10 connected to 203.0.113.80 on the internet (port 443).",
+     "why": "Control devices rarely need the internet. This can be remote access software, malware, or a device sending data to its maker.",
+     "steps": [
+      "Ask your integrator whether 10.10.0.10 should talk to the internet at all.",
+      "If not, block it on the firewall.",
+      "If 10.10.0.10 is a computer, check it for remote access software and malware."
+     ],
+     "technique": null,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "s2_internet_plc_write",
+   "description": "A PLC reachable from the internet receives writes from an outside address",
+   "inspired_by": "Unitronics PLCs at US water utilities (2023)",
+   "expected": [
+    "D2",
+    "D3",
+    "D8"
+   ],
+   "fired": [
+    "D2",
+    "D3",
+    "D8"
+   ],
+   "passed": true,
+   "alerts": [
+    {
+     "detection": "D8",
+     "severity": "critical",
+     "title": "Control device reached from the internet",
+     "what": "A computer on the internet (203.0.113.66) connected to control device 10.10.0.20 on port 502 (modbus).",
+     "why": "Control devices should never be reachable from the internet. Attackers search for them all the time; in 2023 they took over internet-exposed PLCs at several US water utilities.",
+     "steps": [
+      "Block this access on your firewall or router now (ask your IT provider or integrator).",
+      "Check on the HMI whether anything changed on 10.10.0.20.",
+      "Change the device password, especially if it is still the factory default.",
+      "Report it to CISA (report@cisa.gov or 1-888-282-0870) and tell your state drinking water program."
+     ],
+     "technique": {
+      "id": "T0883",
+      "name": "Internet Accessible Device"
+     },
+     "count": 1
+    },
+    {
+     "detection": "D2",
+     "severity": "high",
+     "title": "Control command from an unexpected device",
+     "what": "203.0.113.66 sent a command that changes values (WRITE_MULTIPLE_REGISTERS) to 10.10.0.20. During the learning period, 203.0.113.66 never changed anything on 10.10.0.20.",
+     "why": "Changing values in a PLC or RTU changes how the plant runs. Normally only your HMI or SCADA computer does this.",
+     "steps": [
+      "Check the HMI now: did a setpoint, pump state or alarm limit change on 10.10.0.20?",
+      "If you do not recognize 203.0.113.66, disconnect it from the control network.",
+      "If anything looks wrong, switch the affected process to manual control while you check.",
+      "Report it to CISA (report@cisa.gov or 1-888-282-0870) and tell your state drinking water program."
+     ],
+     "technique": {
+      "id": "T0855",
+      "name": "Unauthorized Command Message"
+     },
+     "count": 1
+    },
+    {
+     "detection": "D3",
+     "severity": "medium",
+     "title": "Value changed in a register that never changes",
+     "what": "203.0.113.66 changed register 100 on 10.10.0.20 (unit 1) to 18497. Nobody changed this register during the learning period.",
+     "why": "If this value controls chemical dosing, tank levels or pumps, a wrong value can make the water unsafe or damage equipment.",
+     "steps": [
+      "Look at the HMI and confirm the current value. Ask the operator on duty if they changed it.",
+      "If nobody did, set it back to the normal value and switch that process to manual control.",
+      "Test the water now (for example chlorine residual and pH).",
+      "Disconnect remote access to the control system if you can do it safely.",
+      "Report it to CISA (report@cisa.gov or 1-888-282-0870) and tell your state drinking water program."
+     ],
+     "technique": {
+      "id": "T0836",
+      "name": "Modify Parameter"
+     },
+     "count": 5
+    }
+   ]
+  },
+  {
+   "name": "s3_remote_hmi_overflow",
+   "description": "VNC from the internet into the HMI at night; tank high-level setpoint raised",
+   "inspired_by": "Muleshoe, TX (2024)",
+   "expected": [
+    "D3",
+    "D4",
+    "D6",
+    "D8"
+   ],
+   "fired": [
+    "D3",
+    "D4",
+    "D6",
+    "D8"
+   ],
+   "passed": true,
+   "alerts": [
+    {
+     "detection": "D8",
+     "severity": "critical",
+     "title": "Control device reached from the internet",
+     "what": "A computer on the internet (198.51.100.23) connected to control device 10.10.0.10 on port 5900 (vnc).",
+     "why": "Control devices should never be reachable from the internet. Attackers search for them all the time; in 2023 they took over internet-exposed PLCs at several US water utilities.",
+     "steps": [
+      "Block this access on your firewall or router now (ask your IT provider or integrator).",
+      "Check on the HMI whether anything changed on 10.10.0.10.",
+      "Change the device password, especially if it is still the factory default.",
+      "Report it to CISA (report@cisa.gov or 1-888-282-0870) and tell your state drinking water program."
+     ],
+     "technique": {
+      "id": "T0883",
+      "name": "Internet Accessible Device"
+     },
+     "count": 1
+    },
+    {
+     "detection": "D3",
+     "severity": "critical",
+     "title": "Process value set outside its safe limits",
+     "what": "10.10.0.10 set register 12 (Clearwell high-level setpoint (inches)) on 10.10.0.20 (unit 1) to 400. Your safe range for this value is 150 to 220.",
+     "why": "If this value controls chemical dosing, tank levels or pumps, a wrong value can make the water unsafe or damage equipment.",
+     "steps": [
+      "Look at the HMI and confirm the current value. Ask the operator on duty if they changed it.",
+      "If nobody did, set it back to the normal value and switch that process to manual control.",
+      "Test the water now (for example chlorine residual and pH).",
+      "Disconnect remote access to the control system if you can do it safely.",
+      "Report it to CISA (report@cisa.gov or 1-888-282-0870) and tell your state drinking water program."
+     ],
+     "technique": {
+      "id": "T0836",
+      "name": "Modify Parameter"
+     },
+     "count": 1
+    },
+    {
+     "detection": "D6",
+     "severity": "high",
+     "title": "Remote access from the internet",
+     "what": "A computer on the internet (198.51.100.23) connected to 10.10.0.10 using VNC (port 5900).",
+     "why": "Anyone on the internet can try to log in to this service. Several water systems were attacked this way.",
+     "steps": [
+      "Block this access on your firewall or router now (ask your IT provider or integrator).",
+      "Check who logged in to 10.10.0.10 recently and change its passwords.",
+      "If remote access is needed, use a VPN with multi-factor authentication instead.",
+      "Report it to CISA (report@cisa.gov or 1-888-282-0870) and tell your state drinking water program."
+     ],
+     "technique": {
+      "id": "T0822",
+      "name": "External Remote Services"
+     },
+     "count": 1
+    },
+    {
+     "detection": "D4",
+     "severity": "medium",
+     "title": "Control command at an unusual hour",
+     "what": "10.10.0.10 changed values on 10.10.0.20 at 2027-01-07 02:10 CST. During the learning period, changes like this happened only around 08:00, 10:00, 12:00, 14:00, 16:00.",
+     "why": "Changes at odd hours can mean someone is using stolen access while nobody is watching.",
+     "steps": [
+      "Ask whether anyone was working at that time, on site or remotely.",
+      "Check on the HMI what changed on 10.10.0.20.",
+      "If nobody was working: switch to manual control, disconnect remote access and call CISA."
+     ],
+     "technique": {
+      "id": "T0855",
+      "name": "Unauthorized Command Message"
+     },
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "s4_it_lateral",
+   "description": "Office computer sweeps the network over SMB and reaches the HMI",
+   "inspired_by": "Arkansas City, KS (2024)",
+   "expected": [
+    "D1",
+    "D7"
+   ],
+   "fired": [
+    "D1",
+    "D7"
+   ],
+   "passed": true,
+   "alerts": [
+    {
+     "detection": "D1",
+     "severity": "medium",
+     "title": "New connection to control equipment",
+     "what": "10.10.1.50 contacted 10.10.0.10 on port 445 (smb). These two devices did not talk this way during the learning period.",
+     "why": "A new connection to control equipment can be planned maintenance, or someone exploring the network.",
+     "steps": [
+      "Ask whether maintenance or new software explains this connection.",
+      "If not, find the device 10.10.1.50 and check who is using it.",
+      "More new connections from the same device are a bad sign: treat it as an incident."
+     ],
+     "technique": null,
+     "count": 2
+    },
+    {
+     "detection": "D7",
+     "severity": "medium",
+     "title": "Network scan",
+     "what": "10.10.1.50 tried to reach 39 different devices in 60 seconds.",
+     "why": "Attackers map a network like this before they attack. An IT inventory tool can also do it.",
+     "steps": [
+      "Find out who uses 10.10.1.50 and whether a scan was planned.",
+      "If not, disconnect 10.10.1.50 from the network and have it checked for malware.",
+      "Watch for alerts about new connections or commands from the same device."
+     ],
+     "technique": {
+      "id": "T0846",
+      "name": "Remote System Discovery"
+     },
+     "count": 31
+    },
+    {
+     "detection": "D1",
+     "severity": "medium",
+     "title": "New connection to control equipment",
+     "what": "10.10.1.50 contacted 10.10.0.20 on port 445 (smb). These two devices did not talk this way during the learning period.",
+     "why": "A new connection to control equipment can be planned maintenance, or someone exploring the network.",
+     "steps": [
+      "Ask whether maintenance or new software explains this connection.",
+      "If not, find the device 10.10.1.50 and check who is using it.",
+      "More new connections from the same device are a bad sign: treat it as an incident."
+     ],
+     "technique": null,
+     "count": 1
+    },
+    {
+     "detection": "D1",
+     "severity": "medium",
+     "title": "New connection to control equipment",
+     "what": "10.10.1.50 contacted 10.10.0.30 on port 445 (smb). These two devices did not talk this way during the learning period.",
+     "why": "A new connection to control equipment can be planned maintenance, or someone exploring the network.",
+     "steps": [
+      "Ask whether maintenance or new software explains this connection.",
+      "If not, find the device 10.10.1.50 and check who is using it.",
+      "More new connections from the same device are a bad sign: treat it as an incident."
+     ],
+     "technique": null,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "s5_edge_discovery",
+   "description": "The network gateway queries PLC identity; the PLC calls out to the internet",
+   "inspired_by": "Volt Typhoon advisories (2024)",
+   "expected": [
+    "D1",
+    "D7",
+    "D8"
+   ],
+   "fired": [
+    "D1",
+    "D7",
+    "D8"
+   ],
+   "passed": true,
+   "alerts": [
+    {
+     "detection": "D8",
+     "severity": "high",
+     "title": "Control device talking to the internet",
+     "what": "Control device 10.10.0.20 connected to 203.0.113.200 on the internet (port 443).",
+     "why": "Control devices rarely need the internet. This can be remote access software, malware, or a device sending data to its maker.",
+     "steps": [
+      "Ask your integrator whether 10.10.0.20 should talk to the internet at all.",
+      "If not, block it on the firewall.",
+      "If 10.10.0.20 is a computer, check it for remote access software and malware."
+     ],
+     "technique": null,
+     "count": 1
+    },
+    {
+     "detection": "D1",
+     "severity": "medium",
+     "title": "New connection to control equipment",
+     "what": "10.10.0.1 contacted 10.10.0.20 on port 502 (modbus). These two devices did not talk this way during the learning period.",
+     "why": "A new connection to control equipment can be planned maintenance, or someone exploring the network.",
+     "steps": [
+      "Ask whether maintenance or new software explains this connection.",
+      "If not, find the device 10.10.0.1 and check who is using it.",
+      "More new connections from the same device are a bad sign: treat it as an incident."
+     ],
+     "technique": null,
+     "count": 1
+    },
+    {
+     "detection": "D7",
+     "severity": "medium",
+     "title": "Device asked for make, model and firmware",
+     "what": "10.10.0.1 asked 10.10.0.20 for its make, model and firmware (READ_DEVICE_IDENTIFICATION).",
+     "why": "Attackers do this to learn which devices they can attack. Your HMI does not normally do it.",
+     "steps": [
+      "Find out who uses 10.10.0.1 and whether an integrator is doing an inventory.",
+      "If not, disconnect 10.10.0.1 from the control network."
+     ],
+     "technique": {
+      "id": "T0888",
+      "name": "Remote System Information Discovery"
+     },
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "s6_rogue_device_scan",
+   "description": "A new Raspberry Pi scans for Modbus devices and reads the PLC identity",
+   "inspired_by": "Generic reconnaissance",
+   "expected": [
+    "D1",
+    "D7"
+   ],
+   "fired": [
+    "D1",
+    "D7"
+   ],
+   "passed": true,
+   "alerts": [
+    {
+     "detection": "D7",
+     "severity": "high",
+     "title": "Network scan",
+     "what": "10.10.0.99 tried to reach 59 different devices in 60 seconds including control ports 502.",
+     "why": "Attackers map a network like this before they attack. An IT inventory tool can also do it.",
+     "steps": [
+      "Find out who uses 10.10.0.99 and whether a scan was planned.",
+      "If not, disconnect 10.10.0.99 from the network and have it checked for malware.",
+      "Watch for alerts about new connections or commands from the same device."
+     ],
+     "technique": {
+      "id": "T0846",
+      "name": "Remote System Discovery"
+     },
+     "count": 51
+    },
+    {
+     "detection": "D1",
+     "severity": "medium",
+     "title": "New device on the network",
+     "what": "A device that was not seen before joined the network: 10.10.0.99 (Raspberry Pi, MAC b8:27:eb:5e:c0:99).",
+     "why": "Attackers sometimes plug in a small computer or a laptop to reach the control system. It can also be new equipment or a contractor's laptop.",
+     "steps": [
+      "Find out who owns this device. Ask staff and contractors.",
+      "If nobody recognizes it, unplug it from the network. Keep it as it is (do not wipe it).",
+      "If it is legitimate, add it to your asset list."
+     ],
+     "technique": null,
+     "count": 1
+    },
+    {
+     "detection": "D1",
+     "severity": "medium",
+     "title": "New connection to control equipment",
+     "what": "10.10.0.99 contacted 10.10.0.10 on port 502 (modbus). These two devices did not talk this way during the learning period.",
+     "why": "A new connection to control equipment can be planned maintenance, or someone exploring the network.",
+     "steps": [
+      "Ask whether maintenance or new software explains this connection.",
+      "If not, find the device 10.10.0.99 and check who is using it.",
+      "More new connections from the same device are a bad sign: treat it as an incident."
+     ],
+     "technique": null,
+     "count": 1
+    },
+    {
+     "detection": "D1",
+     "severity": "medium",
+     "title": "New connection to control equipment",
+     "what": "10.10.0.99 contacted 10.10.0.20 on port 502 (modbus). These two devices did not talk this way during the learning period.",
+     "why": "A new connection to control equipment can be planned maintenance, or someone exploring the network.",
+     "steps": [
+      "Ask whether maintenance or new software explains this connection.",
+      "If not, find the device 10.10.0.99 and check who is using it.",
+      "More new connections from the same device are a bad sign: treat it as an incident."
+     ],
+     "technique": null,
+     "count": 2
+    },
+    {
+     "detection": "D1",
+     "severity": "medium",
+     "title": "New connection to control equipment",
+     "what": "10.10.0.99 contacted 10.10.0.30 on port 502 (modbus). These two devices did not talk this way during the learning period.",
+     "why": "A new connection to control equipment can be planned maintenance, or someone exploring the network.",
+     "steps": [
+      "Ask whether maintenance or new software explains this connection.",
+      "If not, find the device 10.10.0.99 and check who is using it.",
+      "More new connections from the same device are a bad sign: treat it as an incident."
+     ],
+     "technique": null,
+     "count": 1
+    },
+    {
+     "detection": "D7",
+     "severity": "medium",
+     "title": "Device asked for make, model and firmware",
+     "what": "10.10.0.99 asked 10.10.0.20 for its make, model and firmware (READ_DEVICE_IDENTIFICATION).",
+     "why": "Attackers do this to learn which devices they can attack. Your HMI does not normally do it.",
+     "steps": [
+      "Find out who uses 10.10.0.99 and whether an integrator is doing an inventory.",
+      "If not, disconnect 10.10.0.99 from the control network."
+     ],
+     "technique": {
+      "id": "T0888",
+      "name": "Remote System Information Discovery"
+     },
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "s7_program_restart",
+   "description": "An unknown laptop cold-restarts the RTU and restarts PLC communications",
+   "inspired_by": "Generic maintenance abuse",
+   "expected": [
+    "D1",
+    "D5"
+   ],
+   "fired": [
+    "D1",
+    "D5"
+   ],
+   "passed": true,
+   "alerts": [
+    {
+     "detection": "D5",
+     "severity": "critical",
+     "title": "Control device restarted",
+     "what": "10.10.0.77 sent COLD_RESTART to 10.10.0.30 (DNP3). This restarts the device. While it restarts, it stops controlling the process.",
+     "why": "Restarting, stopping or reprogramming a controller is normal only during planned maintenance.",
+     "steps": [
+      "Confirm right away whether a technician or integrator is doing planned work.",
+      "If not, check on site that the process is running and be ready to run it by hand.",
+      "Do not reprogram or reset anything until you know who did this. Keep a copy of the device program if you can.",
+      "Report it to CISA (report@cisa.gov or 1-888-282-0870) and tell your state drinking water program."
+     ],
+     "technique": {
+      "id": "T0816",
+      "name": "Device Restart/Shutdown"
+     },
+     "count": 1
+    },
+    {
+     "detection": "D5",
+     "severity": "critical",
+     "title": "Control device restarted",
+     "what": "10.10.0.77 sent RESTART_COMMUNICATIONS to 10.10.0.20 (MODBUS). This restarts the device. While it restarts, it stops controlling the process.",
+     "why": "Restarting, stopping or reprogramming a controller is normal only during planned maintenance.",
+     "steps": [
+      "Confirm right away whether a technician or integrator is doing planned work.",
+      "If not, check on site that the process is running and be ready to run it by hand.",
+      "Do not reprogram or reset anything until you know who did this. Keep a copy of the device program if you can.",
+      "Report it to CISA (report@cisa.gov or 1-888-282-0870) and tell your state drinking water program."
+     ],
+     "technique": {
+      "id": "T0816",
+      "name": "Device Restart/Shutdown"
+     },
+     "count": 1
+    },
+    {
+     "detection": "D1",
+     "severity": "medium",
+     "title": "New device on the network",
+     "what": "A device that was not seen before joined the network: 10.10.0.77 ((locally administered MAC), MAC 02:1a:2b:00:00:77).",
+     "why": "Attackers sometimes plug in a small computer or a laptop to reach the control system. It can also be new equipment or a contractor's laptop.",
+     "steps": [
+      "Find out who owns this device. Ask staff and contractors.",
+      "If nobody recognizes it, unplug it from the network. Keep it as it is (do not wipe it).",
+      "If it is legitimate, add it to your asset list."
+     ],
+     "technique": null,
+     "count": 1
+    },
+    {
+     "detection": "D1",
+     "severity": "medium",
+     "title": "New connection to control equipment",
+     "what": "10.10.0.77 contacted 10.10.0.30 on port 20000 (dnp3). These two devices did not talk this way during the learning period.",
+     "why": "A new connection to control equipment can be planned maintenance, or someone exploring the network.",
+     "steps": [
+      "Ask whether maintenance or new software explains this connection.",
+      "If not, find the device 10.10.0.77 and check who is using it.",
+      "More new connections from the same device are a bad sign: treat it as an incident."
+     ],
+     "technique": null,
+     "count": 1
+    },
+    {
+     "detection": "D1",
+     "severity": "medium",
+     "title": "New connection to control equipment",
+     "what": "10.10.0.77 contacted 10.10.0.20 on port 502 (modbus). These two devices did not talk this way during the learning period.",
+     "why": "A new connection to control equipment can be planned maintenance, or someone exploring the network.",
+     "steps": [
+      "Ask whether maintenance or new software explains this connection.",
+      "If not, find the device 10.10.0.77 and check who is using it.",
+      "More new connections from the same device are a bad sign: treat it as an incident."
+     ],
+     "technique": null,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "s8_offhours_write",
+   "description": "The HMI writes a normal value at 3 a.m.",
+   "inspired_by": "Stolen credentials or insider",
+   "expected": [
+    "D4"
+   ],
+   "fired": [
+    "D4"
+   ],
+   "passed": true,
+   "alerts": [
+    {
+     "detection": "D4",
+     "severity": "medium",
+     "title": "Control command at an unusual hour",
+     "what": "10.10.0.10 changed values on 10.10.0.20 at 2027-01-07 03:00 CST. During the learning period, changes like this happened only around 08:00, 10:00, 12:00, 14:00, 16:00.",
+     "why": "Changes at odd hours can mean someone is using stolen access while nobody is watching.",
+     "steps": [
+      "Ask whether anyone was working at that time, on site or remotely.",
+      "Check on the HMI what changed on 10.10.0.20.",
+      "If nobody was working: switch to manual control, disconnect remote access and call CISA."
+     ],
+     "technique": {
+      "id": "T0855",
+      "name": "Unauthorized Command Message"
+     },
+     "count": 1
+    }
+   ]
+  }
+ ]
+}

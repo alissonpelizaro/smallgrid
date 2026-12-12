@@ -1,0 +1,29 @@
+---
+import { url } from '../lib/site';
+
+interface Props {
+  src: string;
+  alt: string;
+  no: string | number;
+  sheet: string;
+  title: string;
+  width: number;
+  height: number;
+  cut?: number;
+  note?: string;
+}
+
+const { src, alt, no, sheet, title, width, height, cut, note = 'Demo data · fictional utility · Scale: NTS' } = Astro.props;
+const href = url(src);
+---
+
+<figure class="plate">
+  <a class:list={['plate-view', { cut }]} href={href} style={cut ? `--cut: ${cut}px` : undefined} title="Open full size">
+    <img src={href} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+  </a>
+  <figcaption>
+    <span class="plate-tag" aria-hidden="true"><b>{no}</b><i>{sheet}</i></span>
+    <span class="plate-title">{title}</span>
+    <span class="plate-note">{note}</span>
+  </figcaption>
+</figure>

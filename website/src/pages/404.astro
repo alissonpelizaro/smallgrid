@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/site';
+---
+
+<Base title="Sheet not found" description="This sheet is not in the SmallGrid drawing set.">
+  <section class="wrap nf">
+    <div class="stamp">
+      <span class="label">Sheet</span>
+      <b>404</b>
+      <span class="label">Void</span>
+    </div>
+    <h1>This sheet is not in the set.</h1>
+    <p>It may have been renumbered in a newer revision. The drawing index lists every sheet.</p>
+    <div class="cmds">
+      <a class="cmd cmd-primary" href={url('/docs/')}><span class="k">I</span><span class="t">Drawing index</span></a>
+      <a class="cmd" href={url('/')}><span class="k">H</span><span class="t">Cover sheet</span></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    padding: 96px 0 140px;
+  }
+  .stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 16px;
+    border: 3px solid var(--redline);
+    color: var(--redline);
+    transform: rotate(-4deg);
+  }
+  .stamp b {
+    font: 800 34px/1 var(--mono);
+  }
+  .stamp .label {
+    color: var(--redline);
+  }
+  h1 {
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    margin: 40px 0 16px;
+  }
+  p {
+    font-size: 1.2rem;
+    color: var(--graphite-2);
+    max-width: 50ch;
+  }
+  .cmds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+</style>

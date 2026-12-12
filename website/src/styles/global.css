@@ -1,0 +1,536 @@
+/* SmallGrid design system: a utility's drawing set.
+   Vellum paper, graphite ink and the APWA uniform color code used to mark buried utilities:
+   blue for potable water, orange for communications (the network), red for redline corrections (alerts). */
+
+:root {
+  --vellum: #f1eee4;
+  --vellum-2: #e7e2d3;
+  --sheet: #f8f6ef;
+  --graphite: #16191c;
+  --graphite-2: #3b4045;
+  --graphite-3: #6a6e6f;
+  --pencil: #b9b29f;
+  --pencil-2: #d6d0bf;
+  --potable: #0b5cad;
+  --comms: #d9531a;
+  --redline: #c4161c;
+  --sewer: #2e7d32;
+  --safety: #f2b705;
+  --on-ink: #f1eee4;
+
+  --code-bg: #1a1d20;
+  --code-fg: #e4e1d8;
+  --code-token-constant: #f7c96a;
+  --code-token-string: #a8d5a2;
+  --code-token-comment: #8a8a80;
+  --code-token-keyword: #ff9a6b;
+  --code-token-parameter: #e4e1d8;
+  --code-token-function: #8fc1f5;
+  --code-token-string-expression: #a8d5a2;
+  --code-token-punctuation: #b5b1a6;
+  --code-token-link: #8fc1f5;
+
+  --display: 'Overpass Variable', 'Overpass', 'Helvetica Neue', Arial, sans-serif;
+  --serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --mono: 'Overpass Mono Variable', 'Overpass Mono', ui-monospace, Menlo, Consolas, monospace;
+
+  --wrap: 1240px;
+  /* Drafting break line: a straight line with a Z in the middle, used as a mask. */
+  --break-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4000' height='20'%3E%3Cpath d='M0 10H1984L1991 2L2009 18L2016 10H4000' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E");
+  --header-h: 68px;
+  --rule: 1.5px solid var(--graphite);
+  --hair: 1px solid var(--pencil);
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --vellum: #111417;
+  --vellum-2: #181c20;
+  --sheet: #1b1f24;
+  --graphite: #ebe7dc;
+  --graphite-2: #c6c1b5;
+  --graphite-3: #8f8b81;
+  --pencil: #3d434a;
+  --pencil-2: #2a2f35;
+  --potable: #69aef5;
+  --comms: #ff7d40;
+  --redline: #ff5a5f;
+  --sewer: #67c374;
+  --safety: #f7c531;
+  --on-ink: #111417;
+  --code-bg: #0b0d0f;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 20px);
+}
+
+body {
+  margin: 0;
+  background: var(--vellum);
+  color: var(--graphite);
+  font: 400 18px/1.6 var(--serif);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img,
+svg {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: var(--potable);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px dashed var(--comms);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--mono);
+}
+
+::selection {
+  background: var(--safety);
+  color: #16191c;
+}
+
+.wrap {
+  width: min(var(--wrap), 100% - 56px);
+  margin-inline: auto;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 100;
+  background: var(--graphite);
+  color: var(--vellum);
+  padding: 8px 14px;
+  font-family: var(--display);
+}
+
+.skip-link:focus {
+  left: 12px;
+}
+
+/* --- Annotation text ------------------------------------------------------------------------- */
+
+.label {
+  font: 600 12px/1.4 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--graphite-3);
+}
+
+.label-ink {
+  color: var(--graphite);
+}
+
+.redline {
+  text-decoration: underline wavy var(--redline);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+  text-decoration-skip-ink: none;
+}
+
+/* --- Commands (buttons) ------------------------------------------------------------------------
+   Square keyed switches: a lettered cell, then the label. No motion; the fill changes on hover. */
+
+.cmd {
+  display: inline-flex;
+  align-items: stretch;
+  height: 52px;
+  border: 2px solid var(--graphite);
+  color: var(--graphite);
+  background: transparent;
+  font: 750 14px/1 var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cmd .k {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border-right: 2px solid currentColor;
+  font: 500 13px/1 var(--mono);
+  letter-spacing: 0;
+}
+
+.cmd .t {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px 0 16px;
+}
+
+.cmd-primary {
+  background: var(--graphite);
+  color: var(--vellum);
+}
+
+.cmd-primary .k {
+  border-right-color: color-mix(in srgb, var(--vellum) 35%, transparent);
+}
+
+.cmd:hover {
+  background: var(--comms);
+  border-color: var(--comms);
+  color: #fff;
+  text-decoration: none;
+}
+
+.cmd:hover .k {
+  border-right-color: rgba(255, 255, 255, 0.45);
+}
+
+/* --- Drawing furniture ------------------------------------------------------------------------- */
+
+/* Numbered balloon, as on assembly drawings. */
+.balloon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--graphite);
+  border-radius: 50%;
+  font: 600 13px/1 var(--mono);
+  color: var(--graphite);
+  background: var(--vellum);
+}
+
+/* Border ruler with zone numbers, as on the edge of a drawing sheet. */
+.ruler {
+  display: grid;
+  grid-template-columns: repeat(var(--zones, 6), 1fr);
+  height: 22px;
+  border-bottom: var(--hair);
+  font: 500 10.5px/22px var(--mono);
+  color: var(--graphite-3);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--pencil) 0 1px,
+    transparent 1px calc(100% / (var(--zones, 6) * 4))
+  );
+  background-size: 100% 5px;
+  background-repeat: no-repeat;
+  background-position: bottom;
+}
+
+.ruler span {
+  border-left: var(--hair);
+  padding-left: 8px;
+}
+
+.ruler span:first-child {
+  border-left: 0;
+}
+
+.hatch {
+  background-image: repeating-linear-gradient(-45deg, var(--pencil-2) 0 1px, transparent 1px 8px);
+}
+
+/* Detail plates: a screenshot drawn as a detail view, with a break line where a long view is cut
+   and a detail title underneath (bubble with detail number over sheet number). */
+.plate {
+  margin: 2.4em 0 2em;
+}
+
+.plate-view {
+  position: relative;
+  display: block;
+  border: var(--rule);
+  background: var(--sheet);
+  line-height: 0;
+}
+
+.plate-view img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border: 0;
+}
+
+[data-theme='dark'] .plate-view img {
+  filter: brightness(0.86);
+}
+
+.plate-view.cut {
+  max-height: var(--cut, 440px);
+  overflow: hidden;
+  border-bottom: 0;
+}
+
+.plate-view.cut::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 64px;
+  background: linear-gradient(to bottom, transparent, var(--vellum) 78%);
+}
+
+.plate-view.cut::after {
+  content: '';
+  position: absolute;
+  inset: auto -2px 4px;
+  height: 20px;
+  background: var(--graphite);
+  -webkit-mask: var(--break-line) center / auto 100% no-repeat;
+  mask: var(--break-line) center / auto 100% no-repeat;
+}
+
+.plate-view:focus-visible {
+  outline: 3px solid var(--comms);
+  outline-offset: 3px;
+}
+
+.plate figcaption {
+  display: grid;
+  grid-template-columns: 50px 1fr;
+  column-gap: 14px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.plate-tag {
+  grid-row: span 2;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  width: 50px;
+  height: 50px;
+  border: 1.5px solid var(--graphite);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--sheet);
+  text-align: center;
+  color: var(--graphite);
+}
+
+.plate-tag b {
+  align-self: end;
+  padding-bottom: 1px;
+  border-bottom: 1.5px solid var(--graphite);
+  font: 700 15px/1.3 var(--mono);
+}
+
+.plate-tag i {
+  align-self: start;
+  padding-top: 2px;
+  font: 500 9px/1.2 var(--mono);
+  font-style: normal;
+  letter-spacing: 0.02em;
+}
+
+.plate-title {
+  justify-self: start;
+  align-self: end;
+  padding-bottom: 3px;
+  border-bottom: 3px solid var(--graphite);
+  font: 800 15px/1.3 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--graphite);
+}
+
+.plate-note {
+  align-self: start;
+  padding-top: 5px;
+  font: 500 11.5px/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--graphite-3);
+}
+
+/* --- Sheets: page sections with a margin column holding the sheet number ----------------------- */
+
+.sheet {
+  border-top: var(--rule);
+  position: relative;
+}
+
+.sheet-grid {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 0 56px;
+  padding: 72px 0 96px;
+}
+
+.sheet-margin {
+  position: relative;
+}
+
+.sheet-margin-inner {
+  position: sticky;
+  top: calc(var(--header-h) + 28px);
+}
+
+.sheet-no {
+  font: 300 64px/0.9 var(--display);
+  letter-spacing: -0.04em;
+  color: var(--graphite);
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-no small {
+  display: block;
+  font: 600 11.5px/1.4 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--graphite-3);
+  margin-bottom: 12px;
+}
+
+.sheet-title {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: var(--hair);
+  font: 700 13px/1.4 var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sheet-head h2 {
+  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+  max-width: 18ch;
+}
+
+.sheet-head p {
+  max-width: 60ch;
+  font-size: 1.2rem;
+  color: var(--graphite-2);
+  margin: 22px 0 0;
+}
+
+/* --- General notes ------------------------------------------------------------------------------ */
+
+.notes {
+  list-style: none;
+  counter-reset: note;
+  margin: 0;
+  padding: 0;
+}
+
+.notes > li {
+  counter-increment: note;
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 4px 16px;
+  padding: 18px 0;
+  border-top: var(--hair);
+}
+
+.notes > li::before {
+  content: counter(note, decimal-leading-zero) '.';
+  font: 600 15px/1.6 var(--mono);
+  color: var(--comms);
+}
+
+.notes strong {
+  font-family: var(--display);
+  font-weight: 750;
+}
+
+/* --- Severity --------------------------------------------------------------------------------- */
+
+.sev {
+  font: 700 12px/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sev-critical {
+  color: var(--redline);
+}
+
+.sev-high {
+  color: var(--comms);
+}
+
+.sev-medium {
+  color: var(--graphite-2);
+}
+
+@media (max-width: 900px) {
+  .sheet-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 48px 0 72px;
+  }
+
+  .sheet-margin-inner {
+    position: static;
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+
+  .sheet-no {
+    font-size: 40px;
+  }
+
+  .sheet-no small {
+    display: none;
+  }
+
+  .sheet-title {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    font-size: 17px;
+  }
+
+  .wrap {
+    width: min(var(--wrap), 100% - 32px);
+  }
+
+  .cmd .t {
+    padding: 0 14px 0 12px;
+  }
+}

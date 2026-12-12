@@ -1,0 +1,302 @@
+/* Documentation sheets: set like a technical manual. Section numbers are drawn by CSS counters. */
+
+.prose {
+  font-size: 17.5px;
+  line-height: 1.68;
+  color: var(--graphite);
+  max-width: 74ch;
+  counter-reset: h2;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+/* The page head already ends with a rule. */
+.prose > h2:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.prose h2 {
+  counter-increment: h2;
+  counter-reset: h3;
+  font-size: 1.65rem;
+  margin: 2.4em 0 0.7em;
+  padding-top: 0.9em;
+  border-top: var(--rule);
+  display: flex;
+  gap: 0.7em;
+  align-items: baseline;
+}
+
+.prose h2::before {
+  content: counter(h2) '.0';
+  flex: none;
+  font: 500 0.62em/1 var(--mono);
+  color: var(--comms);
+}
+
+.prose h3 {
+  counter-increment: h3;
+  font-size: 1.2rem;
+  margin: 2em 0 0.5em;
+  display: flex;
+  gap: 0.7em;
+  align-items: baseline;
+}
+
+.prose h3::before {
+  content: counter(h2) '.' counter(h3);
+  flex: none;
+  font: 500 0.72em/1 var(--mono);
+  color: var(--graphite-3);
+}
+
+.prose h4 {
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  margin: 1.6em 0 0.4em;
+}
+
+.prose .anchor {
+  margin-left: auto;
+  padding-left: 0.6em;
+  font: 500 0.6em var(--mono);
+  color: var(--graphite-3);
+  text-decoration: none;
+  opacity: 0;
+}
+
+.prose h2:hover .anchor,
+.prose h3:hover .anchor,
+.prose .anchor:focus {
+  opacity: 1;
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose dl {
+  margin: 0 0 1.05em;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+
+.prose li {
+  margin: 0.3em 0;
+}
+
+.prose ul > li::marker {
+  content: '—  ';
+  color: var(--graphite-3);
+  font-family: var(--mono);
+}
+
+.prose ol > li::marker {
+  font: 600 0.85em var(--mono);
+  color: var(--comms);
+}
+
+.prose strong {
+  font-weight: 650;
+}
+
+.prose hr {
+  border: 0;
+  border-top: var(--hair);
+  margin: 2.4em 0;
+}
+
+.prose :not(pre) > code {
+  font-size: 0.84em;
+  padding: 0.1em 0.35em;
+  background: var(--vellum-2);
+  border-bottom: 1px solid var(--pencil);
+  color: var(--graphite);
+  overflow-wrap: anywhere;
+}
+
+.prose pre {
+  position: relative;
+  margin: 1.4em 0 1.7em;
+  padding: 20px 22px;
+  background: var(--code-bg) !important;
+  color: var(--code-fg);
+  font-size: 13.5px;
+  line-height: 1.7;
+  overflow-x: auto;
+  border-left: 4px solid var(--comms);
+}
+
+.prose pre[data-language]::before {
+  content: attr(data-language);
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 4px 10px;
+  font: 600 10.5px/1.4 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8a8a80;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.prose pre[data-language='plaintext']::before {
+  content: none;
+}
+
+.prose pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.copy-btn {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  font: 600 10.5px/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #d8d4ca;
+  background: #2a2e32;
+  border: 1px solid #3b4045;
+  padding: 6px 9px;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.prose pre:hover .copy-btn,
+.copy-btn:focus {
+  opacity: 1;
+}
+
+/* Schedules: tables ruled like the schedules on a drawing. */
+.table-wrap {
+  overflow-x: auto;
+  margin: 1.4em 0 1.8em;
+  border: var(--rule);
+}
+
+.prose table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 15px;
+  line-height: 1.5;
+  background: var(--sheet);
+}
+
+.prose th,
+.prose td {
+  text-align: left;
+  vertical-align: top;
+  padding: 10px 14px;
+  border: 1px solid var(--pencil-2);
+}
+
+.prose th {
+  font: 650 11.5px/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--graphite);
+  background: var(--vellum-2);
+  border-bottom: var(--rule);
+  white-space: nowrap;
+}
+
+.prose tr > :first-child {
+  border-left: 0;
+}
+
+.prose tr > :last-child {
+  border-right: 0;
+}
+
+.prose td code {
+  white-space: nowrap;
+}
+
+.prose blockquote {
+  margin: 1.4em 0;
+  padding: 0.1em 0 0.1em 1.2em;
+  border-left: 3px solid var(--pencil);
+  color: var(--graphite-2);
+  font-style: italic;
+}
+
+.prose dt {
+  font-family: var(--display);
+  font-weight: 750;
+  margin-top: 1em;
+}
+
+.prose dd {
+  margin: 0.2em 0 0 1.4em;
+}
+
+.prose kbd {
+  font-size: 0.8em;
+  padding: 0.05em 0.4em;
+  border: 1.5px solid var(--graphite);
+  background: var(--sheet);
+}
+
+.prose img {
+  border: var(--rule);
+  margin: 1.4em 0;
+}
+
+/* Notes: boxes with a tab label sitting on the border line, as on drawings. */
+.callout {
+  position: relative;
+  margin: 2.2em 0 1.6em;
+  padding: 20px 20px 4px;
+  border: var(--rule);
+  background: var(--sheet);
+}
+
+.callout-title {
+  position: absolute;
+  top: -0.8em;
+  left: 14px;
+  margin: 0 !important;
+  padding: 0 8px;
+  font: 700 12px/1.6 var(--mono) !important;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: var(--vellum);
+  color: var(--graphite);
+}
+
+.callout-tip {
+  border-color: var(--sewer);
+}
+
+.callout-tip .callout-title {
+  color: var(--sewer);
+}
+
+.callout-important,
+.callout-warning {
+  border-color: var(--comms);
+  background-color: var(--sheet);
+  background-image: linear-gradient(90deg, var(--comms) 0 4px, transparent 4px);
+}
+
+.callout-important .callout-title,
+.callout-warning .callout-title {
+  color: var(--comms);
+}
+
+.callout-caution {
+  border-color: var(--redline);
+  background-image: linear-gradient(90deg, var(--redline) 0 4px, transparent 4px);
+}
+
+.callout-caution .callout-title {
+  color: var(--redline);
+}

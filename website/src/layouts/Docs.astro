@@ -1,0 +1,360 @@
+---
+import '../styles/prose.css';
+import Base from './Base.astro';
+import { DOCS_NAV, DOCS_ORDER, SITE, url } from '../lib/site';
+
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  headings: { depth: number; slug: string; text: string }[];
+  filePath?: string;
+}
+const { slug, title, description, headings, filePath } = Astro.props;
+const index = DOCS_ORDER.findIndex((d) => d.slug === slug);
+const current = DOCS_ORDER[index];
+const prev = index > 0 ? DOCS_ORDER[index - 1] : null;
+const next = index >= 0 && index < DOCS_ORDER.length - 1 ? DOCS_ORDER[index + 1] : null;
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const href = (s: string) => url(`/docs/${s}/`);
+---
+
+<Base title={title} description={description}>
+  <div class="docs wrap">
+    <aside class="index" data-pagefind-ignore>
+      <details class="index-toggle" open>
+        <summary><span class="label label-ink">Drawing index</span><span class="label">{current?.code}</span></summary>
+        <nav aria-label="Documentation">
+          <a class="index-home label label-ink" href={url('/docs/')}>Drawing index ↗</a>
+          {
+            DOCS_NAV.map((s) => (
+              <div class="group">
+                <p class="label">{s.section}</p>
+                <ul>
+                  {s.items.map((i) => (
+                    <li>
+                      <a href={href(i.slug)} aria-current={i.slug === slug ? 'page' : undefined}>
+                        <span class="code">{i.code}</span>
+                        <span>{i.label}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </nav>
+      </details>
+    </aside>
+
+    <article class="content" data-pagefind-filter={`series:${current?.section ?? 'Site'}`} data-pagefind-meta={`code:${current?.code ?? ''}`}>
+      <header class="page-head">
+        <div class="stamp">
+          <span class="label">Sheet</span>
+          <b>{current?.code ?? '—'}</b>
+          <span class="label">{current?.section}</span>
+        </div>
+        <h1 data-pagefind-meta="title">{title}</h1>
+        <p class="lead">{description}</p>
+      </header>
+      <div class="prose" data-pagefind-body>
+        <slot />
+      </div>
+      <footer class="page-foot" data-pagefind-ignore>
+        <nav class="pager" aria-label="Previous and next sheets">
+          {
+            prev ? (
+              <a class="prev" href={href(prev.slug)}>
+                <span class="label">◂ Previous · {prev.code}</span>
+                <span class="pager-title">{prev.label}</span>
+              </a>
+            ) : (
+              <span class="empty" />
+            )
+          }
+          {
+            next ? (
+              <a class="next" href={href(next.slug)}>
+                <span class="label">Next · {next.code} ▸</span>
+                <span class="pager-title">{next.label}</span>
+              </a>
+            ) : (
+              <span class="empty" />
+            )
+          }
+        </nav>
+        {filePath && <a class="edit label" href={SITE.editBase + filePath}>Mark up this sheet on GitHub ↗</a>}
+      </footer>
+    </article>
+
+    <aside class="toc" data-pagefind-ignore>
+      {
+        toc.length > 0 && (
+          <nav aria-label="On this sheet">
+            <p class="label label-ink">On this sheet</p>
+            <ol>
+              {toc.map((h) => (
+                <li class={`d${h.depth}`}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .docs {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr) 210px;
+    gap: 0 52px;
+    align-items: start;
+    padding: 0 0 96px;
+  }
+  .index,
+  .toc {
+    position: sticky;
+    top: calc(var(--header-h) + 3px);
+    max-height: calc(100vh - var(--header-h) - 3px);
+    overflow-y: auto;
+    padding: 36px 0 32px;
+    scrollbar-width: thin;
+  }
+  .index {
+    border-right: var(--hair);
+    padding-right: 20px;
+  }
+  .index-toggle summary {
+    display: none;
+  }
+  .index-home {
+    display: block;
+    text-decoration: none;
+    margin-bottom: 26px;
+  }
+  .index-home:hover {
+    color: var(--comms);
+  }
+  .group {
+    margin-bottom: 24px;
+  }
+  .group > .label {
+    margin: 0 0 8px;
+    padding-bottom: 6px;
+    border-bottom: var(--hair);
+  }
+  .index ul,
+  .toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .index li a {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: 6px;
+    padding: 5px 0;
+    color: var(--graphite-2);
+    text-decoration: none;
+    font: 550 14.5px/1.4 var(--display);
+  }
+  .index li a:hover {
+    color: var(--graphite);
+  }
+  .code {
+    font: 500 12px/1.75 var(--mono);
+    color: var(--graphite-3);
+  }
+  .index li a[aria-current='page'] {
+    color: var(--graphite);
+    font-weight: 750;
+  }
+  .index li a[aria-current='page'] .code {
+    color: var(--comms);
+    font-weight: 700;
+  }
+  .content {
+    padding-top: 40px;
+    min-width: 0;
+  }
+  .page-head {
+    padding-bottom: 30px;
+    margin-bottom: 36px;
+    border-bottom: var(--rule);
+  }
+  .stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 12px;
+    border: 1.5px solid var(--graphite);
+  }
+  .stamp b {
+    font: 700 15px/1 var(--mono);
+    color: var(--comms);
+  }
+  .page-head h1 {
+    font-size: clamp(2.2rem, 4.2vw, 3.3rem);
+    margin: 22px 0 16px;
+  }
+  .lead {
+    font-size: 1.22rem;
+    color: var(--graphite-2);
+    margin: 0;
+    max-width: 62ch;
+  }
+  .page-foot {
+    margin-top: 72px;
+  }
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: var(--rule);
+  }
+  .pager a,
+  .pager .empty {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 22px;
+    text-decoration: none;
+    color: var(--graphite);
+  }
+  .pager > :first-child {
+    border-right: var(--rule);
+  }
+  .pager a:hover {
+    background: var(--sheet);
+    box-shadow: inset 0 -4px 0 var(--comms);
+  }
+  .pager .next {
+    text-align: right;
+  }
+  .pager-title {
+    font: 750 18px/1.3 var(--display);
+  }
+  .edit {
+    display: inline-block;
+    margin-top: 18px;
+    text-decoration: none;
+  }
+  .edit:hover {
+    color: var(--comms);
+  }
+  .toc .label {
+    margin: 0 0 12px;
+  }
+  .toc li a {
+    display: block;
+    padding: 5px 0 5px 12px;
+    border-left: 2px solid var(--pencil-2);
+    color: var(--graphite-3);
+    font: 500 13.5px/1.4 var(--display);
+    text-decoration: none;
+  }
+  .toc li.d3 a {
+    padding-left: 24px;
+  }
+  .toc li a:hover {
+    color: var(--graphite);
+  }
+  .toc li a.active {
+    color: var(--graphite);
+    border-left-color: var(--comms);
+  }
+
+  @media (max-width: 1200px) {
+    .docs {
+      grid-template-columns: 236px minmax(0, 1fr);
+      gap: 0 44px;
+    }
+    .toc {
+      display: none;
+    }
+  }
+  @media (max-width: 880px) {
+    .docs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .index {
+      position: static;
+      max-height: none;
+      overflow: visible;
+      padding: 20px 0 0;
+      border: 0;
+    }
+    .index-toggle {
+      border: var(--rule);
+      background: var(--sheet);
+    }
+    .index-toggle summary {
+      display: flex;
+      justify-content: space-between;
+      padding: 14px 16px;
+      cursor: pointer;
+      list-style: none;
+    }
+    .index-toggle nav {
+      padding: 4px 16px 14px;
+      border-top: var(--hair);
+    }
+    .content {
+      padding-top: 28px;
+    }
+    .pager {
+      grid-template-columns: 1fr;
+    }
+    .pager > :first-child {
+      border-right: 0;
+      border-bottom: var(--rule);
+    }
+  }
+</style>
+
+<script>
+  const toggle = document.querySelector<HTMLDetailsElement>('.index-toggle');
+  if (toggle && matchMedia('(max-width: 880px)').matches) toggle.open = false;
+
+  document.querySelectorAll<HTMLElement>('.prose h2[id], .prose h3[id]').forEach((h) => {
+    const a = document.createElement('a');
+    a.className = 'anchor';
+    a.href = `#${h.id}`;
+    a.textContent = 'link';
+    a.setAttribute('aria-label', `Link to this section: ${h.textContent}`);
+    h.append(a);
+  });
+
+  document.querySelectorAll<HTMLPreElement>('.prose pre').forEach((pre) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(pre.querySelector('code')?.innerText ?? pre.innerText);
+      btn.textContent = 'Copied';
+      setTimeout(() => (btn.textContent = 'Copy'), 1500);
+    });
+    pre.append(btn);
+  });
+
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.toc a')].map((a) => [a.hash.slice(1), a]));
+  if (links.size) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          links.forEach((a) => a.classList.remove('active'));
+          links.get(e.target.id)?.classList.add('active');
+        }
+      },
+      { rootMargin: '-90px 0px -70% 0px' },
+    );
+    links.forEach((_, id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+  }
+</script>

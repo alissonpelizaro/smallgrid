@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmallGrid report</title>
+<style>
+body{font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#101828;max-width:960px;margin:0 auto;padding:24px}
+h1{font-size:24px;margin:0 0 4px} h2{font-size:20px;margin:32px 0 12px} h3{font-size:18px;margin:0}
+.sub{color:#475467;margin:0 0 16px} .badge{display:inline-block;color:#fff;border-radius:12px;padding:2px 10px;margin-right:6px;font-size:14px}
+.badge.ok{background:#067647} .alert{border:1px solid #eaecf0;border-left:6px solid;border-radius:8px;padding:16px;margin:12px 0}
+.alert header{display:flex;gap:12px;align-items:baseline} .sev{font-weight:700;font-size:14px}
+.what{font-size:17px} .why{color:#344054} .meta{color:#667085;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px} th,td{border-bottom:1px solid #eaecf0;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f9fafb} .contacts{background:#f9fafb;border-radius:8px;padding:12px 16px}
+</style></head><body>
+<h1>SmallGrid network report</h1>
+<p class="sub">2027-01-07 10:00:00 CST to 2027-01-07 10:59:01 CST · 329 packets · baseline 71.98 h · SmallGrid 0.1.0</p>
+<p><span class="badge" style="background:#c4320a">1 high</span><span class="badge" style="background:#b54708">5 medium</span></p>
+<h2>Alerts</h2>
+
+<article class="alert" style="border-left-color:#c4320a">
+  <header><span class="sev" style="color:#c4320a">HIGH</span>
+  <h3>Network scan</h3></header>
+  <p class="what">10.10.0.99 tried to reach 59 different devices in 60 seconds including control ports 502.</p>
+  <p class="why"><strong>Why it matters:</strong> Attackers map a network like this before they attack. An IT inventory tool can also do it.</p>
+  <p><strong>What to do now:</strong></p><ol><li>Find out who uses 10.10.0.99 and whether a scan was planned.</li><li>If not, disconnect 10.10.0.99 from the network and have it checked for malware.</li><li>Watch for alerts about new connections or commands from the same device.</li></ol>
+  <p class="meta">D7 · 2027-01-07 10:10:00 CST · seen 51 times, last 2027-01-07 10:10:10 CST · MITRE ATT&amp;CK for ICS <a href="https://attack.mitre.org/techniques/T0846/">T0846 Remote System Discovery</a></p>
+</article>
+<article class="alert" style="border-left-color:#b54708">
+  <header><span class="sev" style="color:#b54708">MEDIUM</span>
+  <h3>New device on the network</h3></header>
+  <p class="what">A device that was not seen before joined the network: 10.10.0.99 (Raspberry Pi, MAC b8:27:eb:5e:c0:99).</p>
+  <p class="why"><strong>Why it matters:</strong> Attackers sometimes plug in a small computer or a laptop to reach the control system. It can also be new equipment or a contractor&#x27;s laptop.</p>
+  <p><strong>What to do now:</strong></p><ol><li>Find out who owns this device. Ask staff and contractors.</li><li>If nobody recognizes it, unplug it from the network. Keep it as it is (do not wipe it).</li><li>If it is legitimate, add it to your asset list.</li></ol>
+  <p class="meta">D1 · 2027-01-07 10:10:00 CST</p>
+</article>
+<article class="alert" style="border-left-color:#b54708">
+  <header><span class="sev" style="color:#b54708">MEDIUM</span>
+  <h3>New connection to control equipment</h3></header>
+  <p class="what">10.10.0.99 contacted 10.10.0.10 on port 502 (modbus). These two devices did not talk this way during the learning period.</p>
+  <p class="why"><strong>Why it matters:</strong> A new connection to control equipment can be planned maintenance, or someone exploring the network.</p>
+  <p><strong>What to do now:</strong></p><ol><li>Ask whether maintenance or new software explains this connection.</li><li>If not, find the device 10.10.0.99 and check who is using it.</li><li>More new connections from the same device are a bad sign: treat it as an incident.</li></ol>
+  <p class="meta">D1 · 2027-01-07 10:10:00 CST</p>
+</article>
+<article class="alert" style="border-left-color:#b54708">
+  <header><span class="sev" style="color:#b54708">MEDIUM</span>
+  <h3>New connection to control equipment</h3></header>
+  <p class="what">10.10.0.99 contacted 10.10.0.20 on port 502 (modbus). These two devices did not talk this way during the learning period.</p>
+  <p class="why"><strong>Why it matters:</strong> A new connection to control equipment can be planned maintenance, or someone exploring the network.</p>
+  <p><strong>What to do now:</strong></p><ol><li>Ask whether maintenance or new software explains this connection.</li><li>If not, find the device 10.10.0.99 and check who is using it.</li><li>More new connections from the same device are a bad sign: treat it as an incident.</li></ol>
+  <p class="meta">D1 · 2027-01-07 10:10:00 CST · seen 2 times, last 2027-01-07 10:10:10 CST</p>
+</article>
+<article class="alert" style="border-left-color:#b54708">
+  <header><span class="sev" style="color:#b54708">MEDIUM</span>
+  <h3>New connection to control equipment</h3></header>
+  <p class="what">10.10.0.99 contacted 10.10.0.30 on port 502 (modbus). These two devices did not talk this way during the learning period.</p>
+  <p class="why"><strong>Why it matters:</strong> A new connection to control equipment can be planned maintenance, or someone exploring the network.</p>
+  <p><strong>What to do now:</strong></p><ol><li>Ask whether maintenance or new software explains this connection.</li><li>If not, find the device 10.10.0.99 and check who is using it.</li><li>More new connections from the same device are a bad sign: treat it as an incident.</li></ol>
+  <p class="meta">D1 · 2027-01-07 10:10:01 CST</p>
+</article>
+<article class="alert" style="border-left-color:#b54708">
+  <header><span class="sev" style="color:#b54708">MEDIUM</span>
+  <h3>Device asked for make, model and firmware</h3></header>
+  <p class="what">10.10.0.99 asked 10.10.0.20 for its make, model and firmware (READ_DEVICE_IDENTIFICATION).</p>
+  <p class="why"><strong>Why it matters:</strong> Attackers do this to learn which devices they can attack. Your HMI does not normally do it.</p>
+  <p><strong>What to do now:</strong></p><ol><li>Find out who uses 10.10.0.99 and whether an integrator is doing an inventory.</li><li>If not, disconnect 10.10.0.99 from the control network.</li></ol>
+  <p class="meta">D7 · 2027-01-07 10:10:11 CST · MITRE ATT&amp;CK for ICS <a href="https://attack.mitre.org/techniques/T0888/">T0888 Remote System Information Discovery</a></p>
+</article>
+<h2>If you think you are under attack</h2>
+<ul class="contacts"><li><strong>CISA (24/7):</strong> report@cisa.gov · 1-888-282-0870 · cisa.gov/report</li><li><strong>FBI:</strong> your local field office (fbi.gov/contact-us/field-offices) or ic3.gov</li><li><strong>WaterISAC:</strong> waterisac.org (if your utility is a member)</li><li><strong>State:</strong> your state drinking water program</li></ul>
+<h2>Devices seen (7)</h2>
+<table><thead><tr><th>IP</th><th>MAC</th><th>Maker</th><th>Zone</th><th>Role</th><th>Serves</th><th>Identity</th><th>Peers</th><th>Internet peers</th></tr></thead>
+<tbody><tr><td>10.10.0.1</td><td>00:0d:b9:4a:10:01</td><td>PC Engines</td><td>IT</td><td></td><td>ntp/123/udp</td><td></td><td>1</td><td>0</td></tr><tr><td>10.10.0.10</td><td>02:1a:2b:00:00:10</td><td>(locally administered MAC)</td><td>OT</td><td>HMI/SCADA (Modbus client), SCADA master (DNP3)</td><td></td><td></td><td>4</td><td>0</td></tr><tr><td>10.10.0.20</td><td>00:80:f4:12:34:56</td><td>Schneider Electric (Telemecanique)</td><td>OT</td><td>PLC/RTU (Modbus server)</td><td>modbus/502/tcp</td><td>vendor: Schneider Electric, product_code: BMX P34 2020, revision: v3.10</td><td>2</td><td>0</td></tr><tr><td>10.10.0.30</td><td>00:90:e8:65:43:21</td><td>Moxa</td><td>OT</td><td>RTU (DNP3 outstation)</td><td>dnp3/20000/tcp</td><td></td><td>2</td><td>0</td></tr><tr><td>10.10.0.99</td><td>b8:27:eb:5e:c0:99</td><td>Raspberry Pi</td><td>OT</td><td>Asks devices for make/model/firmware</td><td></td><td></td><td>59</td><td>0</td></tr><tr><td>10.10.1.1</td><td>00:0d:b9:4a:11:01</td><td>PC Engines</td><td>IT</td><td></td><td>dns/53/udp</td><td></td><td>1</td><td>0</td></tr><tr><td>10.10.1.50</td><td>02:1a:2b:00:01:50</td><td>(locally administered MAC)</td><td>IT</td><td></td><td></td><td></td><td>1</td><td>1</td></tr></tbody></table>
+
+<p class="meta">SmallGrid only listens to network traffic. It never sends anything to your equipment.</p>
+</body></html>
