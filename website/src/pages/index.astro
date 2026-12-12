@@ -1,0 +1,684 @@
+---
+import Base from '../layouts/Base.astro';
+import PlantDiagram from '../components/PlantDiagram.astro';
+import IncidentReplay from '../components/IncidentReplay.astro';
+import Plate from '../components/Plate.astro';
+import { SITE, url } from '../lib/site';
+
+const facts = [
+  {
+    qty: '51,000',
+    text: 'community water systems in the United States. More than 92% of them are small, serving 10,000 people or fewer.',
+    src: 'EPA',
+    href: 'https://www.epa.gov/dwregdev/small-drinking-water-system-variances',
+  },
+  {
+    qty: '3,300',
+    text: 'people served: below this size, a community water system has no federal requirement to assess the risk to its physical and cyber systems.',
+    src: 'EPA · AWIA §2013',
+    href: 'https://www.epa.gov/waterresilience/awia-section-2013',
+  },
+  {
+    qty: '70%+',
+    text: 'of the drinking water systems EPA inspected from September 2023 violated basic requirements for risk assessments and emergency response plans.',
+    src: 'EPA enforcement alert, 2024',
+    href: 'https://www.epa.gov/enforcement/enforcement-alert-drinking-water-systems-address-cybersecurity-vulnerabilities',
+  },
+  {
+    qty: '3',
+    text: 'small U.S. water systems hit within a year, publicly: Aliquippa, PA (2023), Muleshoe, TX (2024), Arkansas City, KS (2024).',
+    src: 'CISA · press',
+    href: url('/why/#timeline'),
+  },
+  {
+    qty: '1 of 4',
+    text: 'sectors that Volt Typhoon, a state-sponsored actor, targeted to pre-position for disruption: water and wastewater.',
+    src: 'CISA AA24-038A',
+    href: 'https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-038a',
+  },
+];
+
+const engineSpec = [
+  ['Type', 'Passive network monitor · command line and Python library'],
+  ['Input', 'Network captures (pcap, pcapng) from a mirror port or TAP'],
+  ['Decodes', 'Modbus/TCP and DNP3 in depth; 12 other industrial protocols by port; DNS and TLS names'],
+  ['Detects', '8 detections mapped to MITRE ATT&CK for ICS'],
+  ['Reports', 'Plain-language alerts with next steps · HTML, JSON, CSV'],
+  ['Needs', 'Python 3.11+. No third-party packages.'],
+  ['Transmits', 'Nothing'],
+];
+const communitySpec = [
+  ['Type', 'Web self-check · no hardware, no account'],
+  ['Based on', 'EPA/CISA/FBI Top Cyber Actions for Securing Water Systems'],
+  ['Checks', 'What the internet can see at your plant’s address, against the CISA Known Exploited Vulnerabilities list'],
+  ['Prints', 'Incident response plan · tabletop exercise · one-page board report'],
+  ['Follows up', 'Monthly re-check by email, only when something new shows up'],
+  ['Privacy', 'Private link, no tracking, delete everything at any time'],
+  ['Runs on', 'Any small server you control (FastAPI, SQLite)'],
+];
+
+const steps = [
+  { n: 'A', name: 'Capture', cmd: 'tcpdump · dumpcap · Wireshark', text: 'Copy the control network traffic from a mirror port or TAP to a file.' },
+  { n: 'B', name: 'Learn', cmd: 'smallgrid learn', text: 'A day to a week of normal operation becomes the baseline: who talks, who writes, which values, at what hours.' },
+  { n: 'C', name: 'Detect', cmd: 'smallgrid analyze', text: 'New traffic is compared with the baseline and with the safe limits you set for critical values.' },
+  { n: 'D', name: 'Explain', cmd: 'report.html', text: 'Each alert says what happened, why it matters and what to do now, with emergency contacts.' },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'SmallGrid',
+  applicationCategory: 'SecurityApplication',
+  operatingSystem: 'Linux, macOS, Windows',
+  description: SITE.description,
+  license: 'https://opensource.org/license/mit',
+  codeRepository: SITE.repo,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  keywords:
+    'ICS security, OT security, SCADA, Modbus, DNP3, water utilities, wastewater, critical infrastructure, MITRE ATT&CK for ICS, intrusion detection',
+};
+---
+
+<Base jsonLd={jsonLd} searchable code="Cover">
+  <section class="cover">
+    <div class="ruler wrap" style="--zones: 6" aria-hidden="true">
+      <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+    </div>
+    <div class="wrap">
+      <p class="label cover-meta">
+        <span>Cover sheet</span><span>Open source · MIT</span><span>For water &amp; wastewater utilities</span><span>Rev 0.1</span>
+      </p>
+      <h1>Cybersecurity for the water systems that run <span class="redline">without a security team</span>.</h1>
+      <div class="cover-cols">
+        <div class="cover-text">
+          <p class="lead">
+            SmallGrid watches a small utility’s control network, tells the operator in plain language when something
+            changes, and says what to do next. It is free, open source, and built for plants where the person who runs
+            the pumps also looks after the computers.
+          </p>
+          <div class="cmds">
+            <a class="cmd cmd-primary" href={url('/docs/getting-started/')}><span class="k">A</span><span class="t">Get started</span></a>
+            <a class="cmd" href={url('/why/')}><span class="k">B</span><span class="t">Why it matters</span></a>
+          </div>
+          <div class="gnote">
+            <p class="label label-ink">General note</p>
+            <p>
+              SmallGrid only receives a copy of the network traffic. It never sends a single packet to your PLCs, RTUs or
+              HMIs, so it cannot disturb the process it protects.
+            </p>
+          </div>
+        </div>
+        <PlantDiagram />
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="problem">
+    <div class="wrap sheet-grid">
+      <div class="sheet-margin">
+        <div class="sheet-margin-inner">
+          <div class="sheet-no"><small>Sheet</small>01</div>
+          <div class="sheet-title">The problem</div>
+        </div>
+      </div>
+      <div>
+        <div class="sheet-head">
+          <h2>Most water systems are small. Attackers have noticed.</h2>
+          <p>
+            Small systems run the same SCADA, PLCs and remote access as big cities, with a fraction of the budget and
+            no one whose job is security. The bill of materials below is all public record.
+          </p>
+        </div>
+        <div class="bom" role="table" aria-label="The problem in numbers">
+          <div class="bom-row bom-headrow" role="row">
+            <span role="columnheader">Item</span><span role="columnheader">Qty</span><span role="columnheader">Description</span><span role="columnheader">Source</span>
+          </div>
+          {
+            facts.map((f, i) => (
+              <div class="bom-row" role="row">
+                <span role="cell" class="bom-item"><span class="balloon">{i + 1}</span></span>
+                <span role="cell" class="bom-qty">{f.qty}</span>
+                <span role="cell" class="bom-text">{f.text}</span>
+                <span role="cell" class="bom-src"><a href={f.href}>{f.src} ↗</a></span>
+              </div>
+            ))
+          }
+        </div>
+        <p class="after">
+          <a href={url('/why/')}>Read the full case: incidents, regulations and the gap SmallGrid fills →</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="tools">
+    <div class="wrap sheet-grid">
+      <div class="sheet-margin">
+        <div class="sheet-margin-inner">
+          <div class="sheet-no"><small>Sheet</small>02</div>
+          <div class="sheet-title">Two tools</div>
+        </div>
+      </div>
+      <div>
+        <div class="sheet-head">
+          <h2>Start with a checklist. Add eyes on the network.</h2>
+          <p>
+            Two pieces that work alone or together: a free self-check any utility can finish in an afternoon, and a
+            monitoring engine for plants that can get a copy of their control network traffic.
+          </p>
+        </div>
+        <div class="specs">
+          <article class="spec">
+            <header>
+              <span class="label">Spec E-101</span>
+              <h3>Engine</h3>
+              <p>Passive monitoring for the control network.</p>
+            </header>
+            <dl>
+              {engineSpec.map(([k, v]) => (<div><dt class="label">{k}</dt><dd class={k === 'Transmits' ? 'strong' : ''}>{v}</dd></div>))}
+            </dl>
+            <a class="cmd" href={url('/docs/engine/overview/')}><span class="k">E</span><span class="t">Engine docs</span></a>
+          </article>
+          <article class="spec">
+            <header>
+              <span class="label">Spec C-201</span>
+              <h3>Community</h3>
+              <p>A self-check that needs nothing installed at the plant.</p>
+            </header>
+            <dl>
+              {communitySpec.map(([k, v]) => (<div><dt class="label">{k}</dt><dd>{v}</dd></div>))}
+            </dl>
+            <a class="cmd" href={url('/docs/community/overview/')}><span class="k">C</span><span class="t">Community docs</span></a>
+          </article>
+        </div>
+        <div class="details">
+          <Plate
+            src="/images/screens/engine-report.webp"
+            alt="SmallGrid engine HTML report: a critical alert for a chlorine dosing setpoint set to 11100 when the safe range is 100 to 300, followed by high alerts for TeamViewer use and a control device talking to the internet, each with why it matters and numbered steps."
+            no="1"
+            sheet="E-107"
+            title="Engine: the operator report"
+            width={1600}
+            height={1625}
+            cut={420}
+            note="Real output · lab scenario S1 · Scale: NTS"
+          />
+          <Plate
+            src="/images/screens/community-dashboard.webp"
+            alt="SmallGrid Community dashboard for a fictional utility: progress on the eight CISA and EPA actions, four urgent internet exposure findings, and a list of what to fix first."
+            no="2"
+            sheet="C-201"
+            title="Community: the dashboard"
+            width={1600}
+            height={1438}
+            cut={420}
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="replay">
+    <div class="wrap sheet-grid">
+      <div class="sheet-margin">
+        <div class="sheet-margin-inner">
+          <div class="sheet-no"><small>Sheet</small>03</div>
+          <div class="sheet-title">Incident replay</div>
+        </div>
+      </div>
+      <div>
+        <div class="sheet-head">
+          <h2>Replay an attack. Read what the operator gets.</h2>
+          <p>
+            The engine ships with a lab: a small plant with three days of normal traffic and eight attacks modeled on
+            public incidents. Pick one. The panel lights the detections the engine raised, and the readout is the exact
+            text it wrote. Nothing on this sheet is mocked up.
+          </p>
+        </div>
+        <IncidentReplay />
+        <p class="footnote">
+          Scenarios are inspired by public reporting and simplified for a lab. Oldsmar’s 2021 incident was later described
+          by a former city official as possible employee error; the lab models the scenario as originally reported.{' '}
+          <a href={url('/docs/engine/lab/')}>How the lab works →</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="how">
+    <div class="wrap sheet-grid">
+      <div class="sheet-margin">
+        <div class="sheet-margin-inner">
+          <div class="sheet-no"><small>Sheet</small>04</div>
+          <div class="sheet-title">Sequence of operation</div>
+        </div>
+      </div>
+      <div>
+        <div class="sheet-head">
+          <h2>Four steps, written down like a sequence of operation.</h2>
+          <p>Control engineers describe how a plant runs step by step. Here is SmallGrid’s.</p>
+        </div>
+        <ol class="sequence">
+          {
+            steps.map((s) => (
+              <li>
+                <span class="seq-n">{s.n}</span>
+                <h3>{s.name}</h3>
+                <code>{s.cmd}</code>
+                <p>{s.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="notes">
+    <div class="wrap sheet-grid">
+      <div class="sheet-margin">
+        <div class="sheet-margin-inner">
+          <div class="sheet-no"><small>Sheet</small>05</div>
+          <div class="sheet-title">General notes</div>
+        </div>
+      </div>
+      <div>
+        <div class="sheet-head">
+          <h2>General notes apply to every sheet.</h2>
+        </div>
+        <ol class="notes">
+          <li><span><strong>Passive by design.</strong> The engine reads captured traffic and nothing else. It does not scan, probe, poll or block. The Community exposure check never scans either: it reads data that internet search engines already collected.</span></li>
+          <li><span><strong>Plain language.</strong> Every alert and recommendation is written for an operator, not a security analyst: what happened, why it matters, what to do now, who to call.</span></li>
+          <li><span><strong>Quiet by default.</strong> An alarm that goes off every day is an alarm nobody reads. In the lab, a normal day raises zero alerts.</span></li>
+          <li><span><strong>Small footprint.</strong> The engine uses only the Python standard library and runs on an old laptop or a small fanless PC.</span></li>
+          <li><span><strong>Private.</strong> The engine opens no network connections. The self-check uses no accounts, cookies or trackers, and deletes everything on request.</span></li>
+          <li><span><strong>Built on public guidance.</strong> EPA/CISA/FBI Top Cyber Actions, MITRE ATT&amp;CK for ICS and the CISA KEV catalog. SmallGrid is independent and not endorsed by those organizations.</span></li>
+          <li><span><strong>Free and open.</strong> MIT license. Read every line, run it anywhere, change it for your plant.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="start">
+    <div class="wrap sheet-grid">
+      <div class="sheet-margin">
+        <div class="sheet-margin-inner">
+          <div class="sheet-no"><small>Sheet</small>06</div>
+          <div class="sheet-title">Field instructions</div>
+        </div>
+      </div>
+      <div>
+        <div class="sheet-head">
+          <h2>Try it on your laptop in two minutes.</h2>
+          <p>You need Python 3.11+ and <a href="https://docs.astral.sh/uv/">uv</a>. Nothing touches a real network.</p>
+        </div>
+        <div class="field">
+          <div class="field-step">
+            <span class="label label-ink">1 · Get the code</span>
+            <pre><code>git clone {SITE.repo}.git
+cd smallgrid</code></pre>
+          </div>
+          <div class="field-step">
+            <span class="label label-ink">2 · Replay the eight attacks</span>
+            <pre><code>cd engine && uv sync
+uv run smallgrid lab</code></pre>
+          </div>
+          <div class="field-step">
+            <span class="label label-ink">3 · Open the self-check</span>
+            <pre><code>cd community && uv sync
+SMALLGRID_EXPOSURE_PROVIDER=demo uv run smallgrid-community serve</code></pre>
+          </div>
+        </div>
+        <div class="cmds">
+          <a class="cmd cmd-primary" href={url('/docs/getting-started/')}><span class="k">A</span><span class="t">Full setup guide</span></a>
+          <a class="cmd" href={url('/docs/')}><span class="k">I</span><span class="t">Drawing index</span></a>
+          <a class="cmd" href={SITE.repo}><span class="k">S</span><span class="t">Source ↗</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cover {
+    padding-bottom: 88px;
+  }
+  .cover-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin: 36px 0 26px;
+  }
+  .cover-meta span + span::before {
+    content: '/';
+    margin-right: 28px;
+    color: var(--pencil);
+  }
+  .cover h1 {
+    font-size: clamp(2.7rem, 6.6vw, 5.9rem);
+    font-weight: 850;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    max-width: 15.5ch;
+  }
+  .cover-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 56px;
+    margin-top: 52px;
+    align-items: start;
+  }
+  .lead {
+    font-size: 1.32rem;
+    line-height: 1.55;
+    margin: 0;
+    color: var(--graphite-2);
+  }
+  .cmds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .gnote {
+    margin-top: 40px;
+    padding: 18px 20px 4px;
+    border: var(--rule);
+    border-left-width: 6px;
+    background: var(--sheet);
+  }
+  .gnote .label {
+    margin: 0 0 6px;
+  }
+  .gnote p:last-child {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  /* Bill of materials */
+  .bom {
+    margin-top: 44px;
+    border: var(--rule);
+    background: var(--sheet);
+  }
+  .bom-row {
+    display: grid;
+    grid-template-columns: 64px 150px minmax(0, 1fr) 190px;
+    border-bottom: var(--hair);
+  }
+  .bom-row:last-child {
+    border-bottom: 0;
+  }
+  .bom-row > span {
+    padding: 18px 16px;
+    border-right: var(--hair);
+  }
+  .bom-row > span:last-child {
+    border-right: 0;
+  }
+  .bom-headrow {
+    background: var(--vellum-2);
+    border-bottom: var(--rule);
+  }
+  .bom-headrow > span {
+    padding: 10px 16px;
+    font: 650 11.5px/1.4 var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .bom-qty {
+    font: 800 30px/1 var(--display);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .bom-text {
+    font-size: 16.5px;
+    line-height: 1.5;
+  }
+  .bom-src {
+    font: 600 13px/1.5 var(--display);
+  }
+  .after {
+    margin: 28px 0 0;
+    font: 700 16px var(--display);
+  }
+
+  /* Spec sheets */
+  .specs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    margin-top: 44px;
+  }
+  .spec {
+    display: flex;
+    flex-direction: column;
+    border: var(--rule);
+    background: var(--sheet);
+  }
+  .spec header {
+    padding: 20px 22px;
+    border-bottom: var(--rule);
+  }
+  .spec h3 {
+    font-size: 2rem;
+    margin: 10px 0 6px;
+  }
+  .spec header p {
+    margin: 0;
+    color: var(--graphite-2);
+  }
+  .spec dl {
+    margin: 0 0 24px;
+    flex: 1;
+  }
+  .spec dl > div {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    gap: 16px;
+    padding: 12px 22px;
+    border-bottom: var(--hair);
+  }
+  .spec dt {
+    padding-top: 3px;
+  }
+  .spec dd {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .spec dd.strong {
+    font: 800 17px var(--display);
+    color: var(--sewer);
+  }
+  .details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    margin-top: 16px;
+  }
+  .details :global(.plate) {
+    margin-bottom: 0;
+  }
+  .spec .cmd {
+    margin: 0 22px 22px;
+    align-self: flex-start;
+  }
+
+  .footnote {
+    margin: 20px 0 0;
+    font-size: 14.5px;
+    color: var(--graphite-3);
+    max-width: 80ch;
+  }
+
+  /* Sequence of operation */
+  .sequence {
+    list-style: none;
+    margin: 44px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: var(--rule);
+    background: var(--sheet);
+    counter-reset: none;
+  }
+  .sequence li {
+    position: relative;
+    padding: 22px 22px 26px;
+    border-right: var(--rule);
+  }
+  .sequence li:last-child {
+    border-right: 0;
+  }
+  .sequence li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 36px;
+    right: -9px;
+    width: 16px;
+    height: 16px;
+    background: var(--comms);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    z-index: 1;
+  }
+  .seq-n {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    background: var(--graphite);
+    color: var(--vellum);
+    font: 700 14px var(--mono);
+  }
+  .sequence h3 {
+    font-size: 1.5rem;
+    margin: 18px 0 8px;
+  }
+  .sequence code {
+    display: inline-block;
+    font-size: 13px;
+    color: var(--comms);
+    margin-bottom: 12px;
+  }
+  .sequence p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--graphite-2);
+  }
+
+  /* Notes */
+  .notes {
+    margin-top: 36px;
+    max-width: 880px;
+    border-bottom: var(--hair);
+  }
+  .notes li {
+    font-size: 17.5px;
+  }
+
+  /* Field instructions */
+  .field {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    margin-top: 44px;
+    border: var(--rule);
+  }
+  .field-step {
+    padding: 18px 20px 20px;
+    border-right: var(--rule);
+    background: var(--sheet);
+    min-width: 0;
+  }
+  .field-step:last-child {
+    border-right: 0;
+  }
+  .field pre {
+    margin: 14px 0 0;
+    padding: 14px 16px;
+    background: var(--code-bg);
+    color: var(--code-fg);
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-x: auto;
+    border-left: 4px solid var(--comms);
+  }
+
+  @media (max-width: 1100px) {
+    .cover-cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sequence {
+      grid-template-columns: 1fr 1fr;
+    }
+    .sequence li:nth-child(2) {
+      border-right: 0;
+    }
+    .sequence li:nth-child(-n + 2) {
+      border-bottom: var(--rule);
+    }
+    .sequence li:nth-child(2)::after {
+      display: none;
+    }
+    .field {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .field-step {
+      border-right: 0;
+      border-bottom: var(--rule);
+    }
+    .field-step:last-child {
+      border-bottom: 0;
+    }
+  }
+  @media (max-width: 900px) {
+    .specs,
+    .details {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .bom-row {
+      grid-template-columns: 52px minmax(0, 1fr);
+    }
+    .bom-headrow {
+      display: none;
+    }
+    .bom-item {
+      grid-row: span 3;
+    }
+    .bom-row > span {
+      border-right: 0;
+      padding: 6px 16px;
+    }
+    .bom-row > span.bom-item {
+      border-right: var(--hair);
+      padding: 16px 12px;
+    }
+    .bom-qty {
+      padding-top: 16px !important;
+    }
+    .bom-src {
+      padding-bottom: 16px !important;
+    }
+  }
+  @media (max-width: 640px) {
+    .sequence {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sequence li {
+      border-right: 0 !important;
+      border-bottom: var(--rule);
+    }
+    .sequence li:last-child {
+      border-bottom: 0;
+    }
+    .sequence li::after {
+      display: none;
+    }
+    .spec dl > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+  }
+</style>

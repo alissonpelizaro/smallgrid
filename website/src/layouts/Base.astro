@@ -1,0 +1,72 @@
+---
+import '@fontsource-variable/overpass';
+import '@fontsource-variable/overpass-mono';
+import '@fontsource-variable/source-serif-4/opsz.css';
+import '@fontsource-variable/source-serif-4/opsz-italic.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Search from '../components/Search.astro';
+import { SITE, url } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  jsonLd?: object;
+  searchable?: boolean;
+  code?: string;
+}
+const { title, description = SITE.description, jsonLd, searchable = false, code = '' } = Astro.props;
+const fullTitle = title ? `${title} · SmallGrid` : `SmallGrid · ${SITE.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL(url('/og.png'), Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={url('/sitemap-index.xml')} />
+    <meta name="theme-color" content="#16191c" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SmallGrid" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="SmallGrid: open-source cybersecurity for small water utilities" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <script is:inline>
+      (() => {
+        let theme = null;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch {}
+        if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main
+      id="main"
+      data-pagefind-body={searchable ? '' : undefined}
+      data-pagefind-filter={searchable ? 'series:Site' : undefined}
+      data-pagefind-meta={searchable && code ? `code:${code}` : undefined}
+    >
+      <slot />
+    </main>
+    <Footer />
+    <Search />
+  </body>
+</html>

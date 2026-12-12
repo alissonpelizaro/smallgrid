@@ -1,0 +1,323 @@
+---
+// A small water plant drawn as a P&ID sheet, with numbered balloons and a legend.
+// Colors follow the APWA uniform color code: blue for potable water, orange for communications.
+// Hovering a legend entry highlights its part of the drawing.
+const legend = [
+  { n: 1, name: 'HMI', text: 'The operator’s screen. It reads values and sends commands to the controllers.' },
+  { n: 2, name: 'PLC', text: 'Runs the treatment process: pumps, valves, chemical dosing.' },
+  { n: 3, name: 'RTU', text: 'Reports tank levels and remote sites back to the plant.' },
+  { n: 4, name: 'Mirror port', text: 'The switch copies all control traffic to one port (SPAN), or a network TAP does.' },
+  { n: 5, name: 'SmallGrid', text: 'Receives that copy and learns what normal looks like. It has no way to send anything back.' },
+];
+---
+
+<figure class="plant">
+  <div class="drawing">
+    <svg viewBox="0 0 600 452" role="img" aria-labelledby="plant-title plant-desc">
+      <title id="plant-title">How SmallGrid connects to a small water plant</title>
+      <desc id="plant-desc">
+        The HMI, PLC and RTU talk through a network switch. The switch sends a copy of that traffic to SmallGrid through
+        a mirror port. SmallGrid only receives.
+      </desc>
+      <defs>
+        <marker id="flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M0 0L10 5L0 10z" class="m-water"></path>
+        </marker>
+        <marker id="copy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0 0L10 5L0 10z" class="m-comms"></path>
+        </marker>
+      </defs>
+
+      <text x="14" y="20" class="t-label">A · Process</text>
+
+      <!-- Process: intake, treatment with chlorine dosing, clearwell, storage -->
+      <g class="process">
+        <circle cx="50" cy="132" r="20" class="equip"></circle>
+        <path d="M42 120L62 132L42 144z" class="solid"></path>
+        <path d="M70 132H126" class="water-line" marker-end="url(#flow)"></path>
+        <rect x="172" y="40" width="34" height="36" class="equip"></rect>
+        <text x="189" y="63" class="t-tag" text-anchor="middle">Cl₂</text>
+        <path d="M189 76V96" class="signal"></path>
+        <rect x="128" y="96" width="120" height="72" class="equip"></rect>
+        <path d="M129 128q10-6 20 0t20 0t20 0t20 0t20 0t18 0V167H129z" class="water"></path>
+        <path d="M248 132H298" class="water-line" marker-end="url(#flow)"></path>
+        <rect x="300" y="84" width="96" height="84" class="equip"></rect>
+        <path d="M301 120q10-6 20 0t20 0t20 0t20 0t14 0V167H301z" class="water"></path>
+        <path d="M396 100H411" class="thin"></path>
+        <circle cx="424" cy="100" r="13" class="equip"></circle>
+        <path d="M411 100H437" class="thin"></path>
+        <text x="424" y="96" class="t-tiny" text-anchor="middle">LT</text>
+        <text x="424" y="109" class="t-tiny" text-anchor="middle">101</text>
+        <path d="M396 152H507V105" class="water-line" marker-end="url(#flow)"></path>
+        <rect x="470" y="58" width="74" height="44" rx="20" class="equip"></rect>
+        <path d="M482 100L474 168M532 100L540 168M474 168H540" class="thin"></path>
+      </g>
+      <text x="50" y="194" class="t-caption" text-anchor="middle">Intake</text>
+      <text x="188" y="194" class="t-caption" text-anchor="middle">Treatment</text>
+      <text x="348" y="194" class="t-caption" text-anchor="middle">Clearwell</text>
+      <text x="507" y="194" class="t-caption" text-anchor="middle">Storage</text>
+
+      <path d="M14 214H586" class="cut"></path>
+      <text x="14" y="236" class="t-label">B · Control network</text>
+
+      <!-- Instrument signals -->
+      <path d="M212 252V203M212 183V168M340 252V203M340 183V168" class="signal"></path>
+
+      <!-- Network -->
+      <path d="M116 330H150V399H180" class="net part-1"></path>
+      <path d="M212 300V382" class="net part-2"></path>
+      <path d="M340 300V382" class="net part-3"></path>
+
+      <g class="part part-1">
+        <rect x="24" y="300" width="92" height="60" class="equip fill"></rect>
+        <path d="M34 346l12-10 10 6 12-14 10 8 12-12 8 4" class="trend"></path>
+        <path d="M70 360V372M54 372H86" class="thin"></path>
+        <text x="70" y="392" class="t-caption" text-anchor="middle">HMI</text>
+      </g>
+      <g class="part part-2">
+        <rect x="170" y="252" width="84" height="48" class="equip fill"></rect>
+        <text x="212" y="282" class="t-device" text-anchor="middle">PLC</text>
+      </g>
+      <g class="part part-3">
+        <rect x="298" y="252" width="84" height="48" class="equip fill"></rect>
+        <path d="M370 252V236M364 241l6-6 6 6" class="thin"></path>
+        <text x="340" y="282" class="t-device" text-anchor="middle">RTU</text>
+      </g>
+      <g class="part part-4">
+        <rect x="180" y="382" width="180" height="34" class="equip fill"></rect>
+        <path d="M192 390h10v7h-10zM206 390h10v7h-10zM220 390h10v7h-10zM234 390h10v7h-10z" class="port"></path>
+        <rect x="336" y="389" width="12" height="9" class="port-span"></rect>
+        <text x="262" y="411" class="t-caption" text-anchor="middle">Switch</text>
+      </g>
+      <path d="M348 399H416" class="span part-4" marker-end="url(#copy)"></path>
+      <text x="382" y="391" class="t-tiny t-comms" text-anchor="middle">copy</text>
+      <g class="part part-5">
+        <rect x="420" y="372" width="160" height="56" class="sensor"></rect>
+        <text x="500" y="397" class="t-sensor" text-anchor="middle">SmallGrid</text>
+        <text x="500" y="415" class="t-sensor-sub" text-anchor="middle">Receive only</text>
+      </g>
+
+      <!-- Balloons -->
+      <g class="balloons">
+        <path d="M70 279V300M264 244L254 254M396 241L382 254M342 432V400M566 357L556 372" class="leader"></path>
+        <g class="b b-1"><circle cx="70" cy="268" r="11"></circle><text x="70" y="272" text-anchor="middle">1</text></g>
+        <g class="b b-2"><circle cx="272" cy="236" r="11"></circle><text x="272" y="240" text-anchor="middle">2</text></g>
+        <g class="b b-3"><circle cx="404" cy="234" r="11"></circle><text x="404" y="238" text-anchor="middle">3</text></g>
+        <g class="b b-4"><circle cx="342" cy="440" r="11"></circle><text x="342" y="444" text-anchor="middle">4</text></g>
+        <g class="b b-5"><circle cx="572" cy="346" r="11"></circle><text x="572" y="350" text-anchor="middle">5</text></g>
+      </g>
+    </svg>
+  </div>
+  <figcaption>
+    <ol class="legend">
+      {
+        legend.map((l) => (
+          <li data-b={l.n} tabindex="0">
+            <span class="balloon">{l.n}</span>
+            <span>
+              <b>{l.name}</b> {l.text}
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+  </figcaption>
+</figure>
+
+<style>
+  .plant {
+    margin: 0;
+    border: var(--rule);
+    background: var(--sheet);
+  }
+  .drawing {
+    padding: 18px 18px 8px;
+    border-bottom: var(--hair);
+  }
+  svg {
+    width: 100%;
+    height: auto;
+  }
+  .legend {
+    list-style: none;
+    margin: 0;
+    padding: 6px 18px 12px;
+  }
+  .legend li {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 9px 0;
+    border-bottom: 1px dashed var(--pencil-2);
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--graphite-2);
+    cursor: default;
+    outline: 0;
+  }
+  .legend li:last-child {
+    border-bottom: 0;
+  }
+  .legend b {
+    font: 750 15px var(--display);
+    color: var(--graphite);
+    margin-right: 4px;
+  }
+  .legend li:hover .balloon,
+  .legend li:focus .balloon {
+    background: var(--comms);
+    border-color: var(--comms);
+    color: #fff;
+  }
+
+  .t-label {
+    font: 600 10.5px var(--mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    fill: var(--graphite-3);
+  }
+  .t-caption {
+    font: 600 10.5px var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    fill: var(--graphite-2);
+  }
+  .t-tag {
+    font: 600 11px var(--mono);
+    fill: var(--graphite);
+  }
+  .t-tiny {
+    font: 600 8.5px var(--mono);
+    fill: var(--graphite);
+  }
+  .t-comms {
+    fill: var(--comms);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .t-device {
+    font: 700 14px var(--mono);
+    letter-spacing: 0.08em;
+    fill: var(--graphite);
+  }
+  .t-sensor {
+    font: 800 15px var(--display);
+    fill: var(--vellum);
+  }
+  .t-sensor-sub {
+    font: 600 9px var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    fill: var(--vellum);
+    opacity: 0.75;
+  }
+  .equip {
+    fill: none;
+    stroke: var(--graphite);
+    stroke-width: 1.5;
+  }
+  .fill {
+    fill: var(--sheet);
+  }
+  .solid,
+  .m-water {
+    fill: var(--potable);
+  }
+  .m-comms {
+    fill: var(--comms);
+  }
+  .thin {
+    fill: none;
+    stroke: var(--graphite);
+    stroke-width: 1.2;
+  }
+  .water-line {
+    fill: none;
+    stroke: var(--potable);
+    stroke-width: 3;
+  }
+  .water {
+    fill: color-mix(in srgb, var(--potable) 16%, transparent);
+    stroke: var(--potable);
+    stroke-width: 1.2;
+  }
+  .signal {
+    fill: none;
+    stroke: var(--graphite-3);
+    stroke-width: 1.1;
+    stroke-dasharray: 1 3.5;
+    stroke-linecap: round;
+  }
+  .cut {
+    stroke: var(--graphite);
+    stroke-width: 1;
+    stroke-dasharray: 14 4 2 4;
+  }
+  .net {
+    fill: none;
+    stroke: var(--comms);
+    stroke-width: 2.4;
+  }
+  .trend {
+    fill: none;
+    stroke: var(--potable);
+    stroke-width: 1.6;
+  }
+  .port {
+    fill: var(--vellum-2);
+    stroke: var(--graphite-3);
+    stroke-width: 0.8;
+  }
+  .port-span {
+    fill: var(--comms);
+  }
+  .span {
+    fill: none;
+    stroke: var(--comms);
+    stroke-width: 2.4;
+    stroke-dasharray: 6 4;
+  }
+  .sensor {
+    fill: var(--graphite);
+  }
+  .leader {
+    fill: none;
+    stroke: var(--graphite);
+    stroke-width: 0.9;
+  }
+  .b circle {
+    fill: var(--sheet);
+    stroke: var(--graphite);
+    stroke-width: 1.4;
+  }
+  .b text {
+    font: 700 11px var(--mono);
+    fill: var(--graphite);
+  }
+
+  /* Highlight the part named by the hovered legend entry. */
+  .plant:has([data-b='1']:is(:hover, :focus)) :is(.part-1 .equip, .b-1 circle),
+  .plant:has([data-b='2']:is(:hover, :focus)) :is(.part-2 .equip, .b-2 circle),
+  .plant:has([data-b='3']:is(:hover, :focus)) :is(.part-3 .equip, .b-3 circle),
+  .plant:has([data-b='4']:is(:hover, :focus)) :is(.part-4 .equip, .b-4 circle),
+  .plant:has([data-b='5']:is(:hover, :focus)) :is(.part-5 .sensor, .b-5 circle) {
+    stroke: var(--comms);
+    stroke-width: 3;
+  }
+  .plant:has([data-b='1']:is(:hover, :focus)) .b-1 circle,
+  .plant:has([data-b='2']:is(:hover, :focus)) .b-2 circle,
+  .plant:has([data-b='3']:is(:hover, :focus)) .b-3 circle,
+  .plant:has([data-b='4']:is(:hover, :focus)) .b-4 circle,
+  .plant:has([data-b='5']:is(:hover, :focus)) .b-5 circle {
+    fill: var(--comms);
+    stroke-width: 1.4;
+  }
+  .plant:has([data-b='1']:is(:hover, :focus)) .b-1 text,
+  .plant:has([data-b='2']:is(:hover, :focus)) .b-2 text,
+  .plant:has([data-b='3']:is(:hover, :focus)) .b-3 text,
+  .plant:has([data-b='4']:is(:hover, :focus)) .b-4 text,
+  .plant:has([data-b='5']:is(:hover, :focus)) .b-5 text {
+    fill: #fff;
+  }
+</style>

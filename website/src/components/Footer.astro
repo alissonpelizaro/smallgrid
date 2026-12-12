@@ -1,0 +1,164 @@
+---
+// The footer is the sheet's title block: the boxed table in the corner of every engineering drawing.
+import Logo from './Logo.astro';
+import { SITE, url } from '../lib/site';
+
+const groups = [
+  {
+    title: 'Tools',
+    links: [
+      { href: url('/docs/engine/overview/'), label: 'Engine' },
+      { href: url('/docs/community/overview/'), label: 'Community self-check' },
+      { href: url('/docs/engine/lab/'), label: 'The lab' },
+      { href: url('/examples/lab/s1_remote_setpoint.html'), label: 'Example report' },
+    ],
+  },
+  {
+    title: 'Learn',
+    links: [
+      { href: url('/why/'), label: 'Why it matters' },
+      { href: url('/docs/getting-started/'), label: 'Get started' },
+      { href: url('/docs/engine/detections/'), label: 'Detections' },
+      { href: url('/docs/reference/faq/'), label: 'FAQ' },
+    ],
+  },
+  {
+    title: 'Project',
+    links: [
+      { href: SITE.repo, label: 'Source code' },
+      { href: url('/docs/project/roadmap/'), label: 'Roadmap' },
+      { href: url('/docs/project/contributing/'), label: 'Contributing' },
+      { href: url('/docs/project/security/'), label: 'Security policy' },
+    ],
+  },
+];
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer" data-pagefind-ignore>
+  <div class="wrap">
+    <div class="block">
+      <div class="cell brand">
+        <Logo />
+        <p>Free, open-source cybersecurity for the small water and wastewater systems that run without a security team.</p>
+      </div>
+      {
+        groups.map((g) => (
+          <div class="cell links">
+            <p class="label">{g.title}</p>
+            <ul>
+              {g.links.map((l) => (
+                <li>
+                  <a href={l.href}>{l.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+      <div class="cell field"><span class="label">Project</span><b>SmallGrid</b></div>
+      <div class="cell field"><span class="label">Rev</span><b>0.1</b></div>
+      <div class="cell field"><span class="label">License</span><b>MIT</b></div>
+      <div class="cell field"><span class="label">Scale</span><b>Small systems</b></div>
+      <div class="cell field wide">
+        <span class="label">General note</span>
+        <b>SmallGrid only listens. It never sends anything to your equipment.</b>
+      </div>
+    </div>
+    <p class="fine">
+      © {year} SmallGrid contributors. Independent open-source project, not affiliated with or endorsed by EPA, CISA,
+      FBI or MITRE.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: var(--rule);
+    padding: 56px 0 32px;
+    background: var(--vellum-2);
+  }
+  .block {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr 1fr 1fr;
+    border: 2px solid var(--graphite);
+    background: var(--vellum);
+  }
+  .cell {
+    padding: 18px 20px;
+    border-right: 1px solid var(--graphite);
+    border-bottom: 1px solid var(--graphite);
+  }
+  .cell:nth-child(4),
+  .cell:nth-child(8) {
+    border-right: 0;
+  }
+  .brand p {
+    margin: 16px 0 0;
+    font-size: 15.5px;
+    color: var(--graphite-2);
+    max-width: 36ch;
+  }
+  .links ul {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+  }
+  .links li {
+    margin: 7px 0;
+  }
+  .links a {
+    font: 600 15px/1.3 var(--display);
+    color: var(--graphite);
+    text-decoration: none;
+  }
+  .links a:hover {
+    color: var(--comms);
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-bottom: 0;
+  }
+  .field b {
+    font: 750 17px/1.25 var(--display);
+  }
+  .field.wide {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--graphite);
+    border-right: 0;
+    background-image: repeating-linear-gradient(-45deg, var(--pencil-2) 0 1px, transparent 1px 8px);
+  }
+  .fine {
+    margin: 18px 0 0;
+    font: 500 12px/1.6 var(--mono);
+    color: var(--graphite-3);
+  }
+  @media (max-width: 900px) {
+    .block {
+      grid-template-columns: 1fr 1fr;
+    }
+    .brand {
+      grid-column: 1 / -1;
+      border-right: 0;
+    }
+    .cell:nth-child(n) {
+      border-right: 1px solid var(--graphite);
+    }
+    .cell:nth-child(3),
+    .cell:nth-child(6),
+    .cell:nth-child(8),
+    .brand,
+    .field.wide {
+      border-right: 0;
+    }
+    .cell:nth-child(4) {
+      grid-column: 1 / -1;
+      border-right: 0;
+    }
+    .field {
+      border-bottom: 1px solid var(--graphite);
+    }
+  }
+</style>

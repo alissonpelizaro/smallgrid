@@ -1,0 +1,467 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/site';
+
+// Every claim on this page points to a public source in the references list.
+const refs = [
+  { id: 1, text: 'EPA, Small Drinking Water System Variances', href: 'https://www.epa.gov/dwregdev/small-drinking-water-system-variances' },
+  { id: 2, text: 'EPA, AWIA Section 2013 / SDWA Section 1433: Risk and Resilience Assessments and Emergency Response Plans', href: 'https://www.epa.gov/waterresilience/awia-section-2013' },
+  { id: 3, text: 'EPA, Enforcement Alert: Drinking Water Systems to Address Cybersecurity Vulnerabilities (May 2024)', href: 'https://www.epa.gov/enforcement/enforcement-alert-drinking-water-systems-address-cybersecurity-vulnerabilities' },
+  { id: 4, text: 'CISA et al., AA23-335A: IRGC-Affiliated Cyber Actors Exploit PLCs in Multiple Sectors, Including U.S. Water and Wastewater Systems Facilities', href: 'https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-335a' },
+  { id: 5, text: 'CISA, NSA, FBI et al., AA24-038A: PRC State-Sponsored Actors Compromise and Maintain Persistent Access to U.S. Critical Infrastructure', href: 'https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-038a' },
+  { id: 6, text: 'CISA, EPA and FBI, Top Cyber Actions for Securing Water Systems (February 2024)', href: 'https://www.cisa.gov/news-events/alerts/2024/02/21/cisa-epa-and-fbi-release-top-cyber-actions-securing-water-systems' },
+  { id: 7, text: 'EPA Administrator and National Security Advisor, letter to U.S. governors on water sector cybersecurity (March 2024)', href: 'https://www.epa.gov/system/files/documents/2024-03/epa-apnsa-letter-to-governors_03182024.pdf' },
+  { id: 8, text: 'GAO-24-106744, Critical Infrastructure Protection: EPA Urgently Needs a Strategy to Address Cybersecurity Risks to Water and Wastewater Systems (August 2024)', href: 'https://www.gao.gov/products/gao-24-106744' },
+  { id: 9, text: 'SecurityWeek, Rural Texas towns report cyberattacks that caused one water system to overflow (April 2024)', href: 'https://www.securityweek.com/rural-texas-towns-report-cyberattacks-that-caused-one-water-system-to-overflow/' },
+  { id: 10, text: 'SecurityWeek, Kansas water facility switches to manual operations following cyberattack (September 2024)', href: 'https://www.securityweek.com/kansas-water-facility-switches-to-manual-operations-following-cyberattack/' },
+  { id: 11, text: 'Industrial Cyber, Oldsmar water treatment plant incident allegedly caused by human error (April 2023)', href: 'https://industrialcyber.co/news/oldsmar-water-treatment-plant-incident-allegedly-caused-by-human-error-not-remote-access-cybersecurity-breach/' },
+];
+
+const log = [
+  {
+    date: 'Feb 2021',
+    place: 'Oldsmar, Florida',
+    text: 'An operator reported watching the mouse move on the HMI and the sodium hydroxide setpoint raised to over 100 times its normal value, then set it back. In 2023 a former city official said it was likely employee error. Either way, it is the pattern agencies warn about: remote access to an HMI and a dangerous setpoint change.',
+    refs: [11],
+  },
+  {
+    date: 'Nov 2023 – Jan 2024',
+    place: 'Aliquippa, Pennsylvania, and other U.S. facilities',
+    text: 'Actors affiliated with Iran’s IRGC took over internet-exposed Unitronics PLCs at several water and wastewater facilities, most likely through default passwords, and defaced their screens.',
+    refs: [4],
+  },
+  {
+    date: 'Jan 2024',
+    place: 'Muleshoe, Texas',
+    text: 'Attackers got into the remote login of a system that controls a water tank. The tank overflowed for 30 to 45 minutes before the town took the system offline and ran it by hand.',
+    refs: [9],
+  },
+  {
+    date: 'Feb 2024',
+    place: 'Nationwide',
+    text: 'U.S. agencies reported that Volt Typhoon, a state-sponsored actor, had been living inside the IT networks of critical infrastructure, water and wastewater included, positioning itself to move into control systems and disrupt them.',
+    refs: [5],
+  },
+  {
+    date: 'Feb 2024',
+    place: 'EPA, CISA and FBI',
+    text: 'The agencies published the Top Cyber Actions for Securing Water Systems: eight things every utility should do, from reducing internet exposure to practicing incident response.',
+    refs: [6],
+  },
+  {
+    date: 'Mar 2024',
+    place: 'The White House and EPA',
+    text: 'The EPA Administrator and the National Security Advisor wrote to every governor that cyberattacks are disabling water and wastewater systems across the country, and asked states to act.',
+    refs: [7],
+  },
+  {
+    date: 'May 2024',
+    place: 'EPA',
+    text: 'More than 70% of the systems EPA inspected since September 2023 violated basic requirements for risk assessments and emergency response plans. EPA announced more inspections and enforcement.',
+    refs: [3],
+  },
+  {
+    date: 'Aug 2024',
+    place: 'GAO',
+    text: 'The Government Accountability Office found that EPA urgently needs a sector-wide cybersecurity strategy, and noted that wastewater systems and some drinking water systems have no requirement to assess their cyber risk.',
+    refs: [8],
+  },
+  {
+    date: 'Sep 2024',
+    place: 'Arkansas City, Kansas',
+    text: 'A cyberattack forced the city’s water treatment facility to switch to manual operations. The city said the water stayed safe.',
+    refs: [10],
+  },
+];
+
+const gap = [
+  {
+    gap: 'Nobody watches the control network.',
+    answer: 'The engine learns what normal looks like and raises eight detections, each mapped to MITRE ATT&CK for ICS.',
+    href: '/docs/engine/detections/',
+    sheet: 'E-106',
+  },
+  {
+    gap: 'Security alerts are written for analysts.',
+    answer: 'Every alert says what happened, why it matters, what to do now and who to call.',
+    href: '/docs/engine/reports/',
+    sheet: 'E-107',
+  },
+  {
+    gap: 'No one knows what the internet can see.',
+    answer: 'The Community exposure check shows open control protocols and remote access at the plant’s address, with known exploited vulnerabilities.',
+    href: '/docs/community/exposure/',
+    sheet: 'C-203',
+  },
+  {
+    gap: 'Guidance exists, but where to start?',
+    answer: 'A self-check built on the Top Cyber Actions turns the eight actions into plain questions and a short, prioritized plan.',
+    href: '/docs/community/self-check/',
+    sheet: 'C-202',
+  },
+  {
+    gap: 'There is no plan for a bad day.',
+    answer: 'A printable incident response plan with the utility’s own contacts, a one-hour tabletop exercise and a board report.',
+    href: '/docs/community/self-check/',
+    sheet: 'C-202',
+  },
+  {
+    gap: 'Monitoring could disturb the process.',
+    answer: 'SmallGrid only receives a copy of the traffic. It never transmits on the control network.',
+    href: '/docs/engine/overview/',
+    sheet: 'E-101',
+  },
+  {
+    gap: 'There is no budget.',
+    answer: 'Free and open source under the MIT license. It runs on hardware a utility already has.',
+    href: '/docs/project/license/',
+    sheet: 'P-404',
+  },
+];
+---
+
+<Base title="Why it matters" description="Small water and wastewater systems run the same control technology as large utilities, without security staff. Attacks are real. This is the case for SmallGrid, with sources." searchable code="Case">
+  <section class="intro">
+    <div class="ruler wrap" style="--zones: 6" aria-hidden="true">
+      <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+    </div>
+    <div class="wrap">
+      <p class="label meta"><span>Case file</span><span>Why it matters</span><span>Sources: 11 public records</span></p>
+      <h1>Small systems. Real attacks. <span class="redline">Nobody on watch.</span></h1>
+      <p class="lead">
+        Clean water in thousands of American towns depends on a few operators, a SCADA system and remote access that a
+        vendor set up years ago. Attackers have already used that combination. This page lays out the case, with every
+        claim tied to a public source.
+      </p>
+    </div>
+  </section>
+
+  <section class="sheet">
+    <div class="wrap sheet-grid">
+      <div class="sheet-margin"><div class="sheet-margin-inner"><div class="sheet-no"><small>Sheet</small>01</div><div class="sheet-title">Scale</div></div></div>
+      <div class="body">
+        <div class="sheet-head"><h2>The country’s water is mostly run by small systems.</h2></div>
+        <div class="cols">
+          <p>
+            The United States has about 51,000 community water systems. More than 92% of them are small, serving 10,000
+            people or fewer<sup><a href="#ref-1">1</a></sup>. Many serve a few hundred. Wastewater has its own thousands of small
+            treatment plants.
+          </p>
+          <p>
+            Small does not mean simple. These plants use the same building blocks as a big city: an HMI that operators use
+            to run the process, PLCs that open valves and dose chemicals, RTUs at remote tanks and wells, and often remote
+            access so a vendor or the on-call operator can help at night.
+          </p>
+          <p>
+            Federal rules stop short of them. America’s Water Infrastructure Act requires risk and resilience
+            assessments, including cyber systems, only from community water systems serving more than 3,300
+            people<sup><a href="#ref-2">2</a></sup>. Below that size there is no federal requirement to look at cyber risk at all.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="timeline">
+    <div class="wrap sheet-grid">
+      <div class="sheet-margin"><div class="sheet-margin-inner"><div class="sheet-no"><small>Sheet</small>02</div><div class="sheet-title">Operator’s log</div></div></div>
+      <div class="body">
+        <div class="sheet-head">
+          <h2>What happened, entered in the log.</h2>
+          <p>Public incidents and federal warnings from 2021 to 2024, in order. Each entry links to its source.</p>
+        </div>
+        <ol class="log">
+          {
+            log.map((e) => (
+              <li>
+                <span class="log-date">{e.date}</span>
+                <span class="log-entry">
+                  <b>{e.place}</b>
+                  {e.text}
+                  {e.refs.map((r) => (
+                    <sup>
+                      <a href={`#ref-${r}`}>{r}</a>
+                    </sup>
+                  ))}
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet">
+    <div class="wrap sheet-grid">
+      <div class="sheet-margin"><div class="sheet-margin-inner"><div class="sheet-no"><small>Sheet</small>03</div><div class="sheet-title">The gap</div></div></div>
+      <div class="body">
+        <div class="sheet-head"><h2>Why small systems are the easy target.</h2></div>
+        <ol class="notes">
+          <li><span><strong>No one whose job is security.</strong> The operator who runs the plant is often also the IT department. EPA and the White House have said plainly that many water utilities lack the resources and technical capacity for rigorous cybersecurity<sup><a href="#ref-7">7</a></sup>.</span></li>
+          <li><span><strong>Convenience creates exposure.</strong> Remote access for vendors, HMIs and PLCs reachable from the internet, and factory passwords that were never changed. The 2023 PLC attacks used exactly that<sup><a href="#ref-4">4</a></sup>; Muleshoe started with a remote login<sup><a href="#ref-9">9</a></sup>.</span></li>
+          <li><span><strong>Tools are built for someone else.</strong> Commercial control-system monitoring is designed for large utilities and industrial sites with a security team to run it. A three-person water system cannot staff a security operations center.</span></li>
+          <li><span><strong>Basics are still missing.</strong> Most systems EPA inspected had not completed basic risk and emergency planning requirements<sup><a href="#ref-3">3</a></sup>, and GAO found the sector still lacks a national strategy<sup><a href="#ref-8">8</a></sup>.</span></li>
+          <li><span><strong>The stakes are physical.</strong> A wrong setpoint can change chemical dosing or overflow a tank. Recovery can mean days of running a plant by hand<sup><a href="#ref-10">10</a></sup>.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet">
+    <div class="wrap sheet-grid">
+      <div class="sheet-margin"><div class="sheet-margin-inner"><div class="sheet-no"><small>Sheet</small>04</div><div class="sheet-title">Response</div></div></div>
+      <div class="body">
+        <div class="sheet-head">
+          <h2>What SmallGrid changes.</h2>
+          <p>Each gap above, matched to the part of SmallGrid that closes it and the sheet that documents it.</p>
+        </div>
+        <div class="schedule" role="table" aria-label="Gaps and responses">
+          <div class="row head" role="row"><span role="columnheader">Gap</span><span role="columnheader">SmallGrid response</span><span role="columnheader">Sheet</span></div>
+          {
+            gap.map((g) => (
+              <div class="row" role="row">
+                <span role="cell" class="gap">{g.gap}</span>
+                <span role="cell">{g.answer}</span>
+                <span role="cell" class="ref"><a href={url(g.href)}>{g.sheet}</a></span>
+              </div>
+            ))
+          }
+        </div>
+        <p class="aside">
+          SmallGrid is not a replacement for a firewall, for changing default passwords or for the free services
+          CISA already offers water utilities. It is the missing piece between them: someone, or something, watching.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet">
+    <div class="wrap sheet-grid">
+      <div class="sheet-margin"><div class="sheet-margin-inner"><div class="sheet-no"><small>Sheet</small>05</div><div class="sheet-title">Beyond water</div></div></div>
+      <div class="body">
+        <div class="sheet-head">
+          <h2>The same pattern, in other small places.</h2>
+          <p>
+            Rural hospitals and community banks share the shape of the problem: critical services, legacy systems, a
+            handful of staff and no security team. Water comes first because the stakes are physical and the guidance
+            is clear. The approach (passive by design, plain language, free) is meant to carry over.
+          </p>
+        </div>
+        <div class="cmds">
+          <a class="cmd cmd-primary" href={url('/docs/getting-started/')}><span class="k">A</span><span class="t">Get started</span></a>
+          <a class="cmd" href={url('/docs/project/roadmap/')}><span class="k">R</span><span class="t">Roadmap</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="references">
+    <div class="wrap sheet-grid">
+      <div class="sheet-margin"><div class="sheet-margin-inner"><div class="sheet-no"><small>Sheet</small>06</div><div class="sheet-title">References</div></div></div>
+      <div class="body">
+        <ol class="refs">
+          {
+            refs.map((r) => (
+              <li id={`ref-${r.id}`}>
+                <span class="balloon">{r.id}</span>
+                <a href={r.href}>{r.text}</a>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="aside">
+          SmallGrid is an independent open-source project. It is not affiliated with or endorsed by any agency named
+          on this page. Incident summaries are based on the cited public reporting.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    padding-bottom: 80px;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin: 36px 0 26px;
+  }
+  .meta span + span::before {
+    content: '/';
+    margin-right: 28px;
+    color: var(--pencil);
+  }
+  h1 {
+    font-size: clamp(2.7rem, 6.4vw, 5.6rem);
+    font-weight: 850;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    max-width: 14ch;
+  }
+  .lead {
+    font-size: 1.32rem;
+    line-height: 1.55;
+    color: var(--graphite-2);
+    max-width: 58ch;
+    margin: 40px 0 0;
+  }
+  sup {
+    line-height: 0;
+  }
+  sup a {
+    font: 600 0.62em var(--mono);
+    margin-left: 2px;
+    text-decoration: none;
+    color: var(--comms);
+  }
+  .cols {
+    columns: 2 300px;
+    column-gap: 48px;
+    column-rule: var(--hair);
+    margin-top: 36px;
+  }
+  .cols p {
+    margin: 0 0 1em;
+    break-inside: avoid;
+  }
+
+  .log {
+    list-style: none;
+    margin: 40px 0 0;
+    padding: 0;
+    border: var(--rule);
+    background: var(--sheet);
+    background-image: repeating-linear-gradient(transparent 0 31px, var(--pencil-2) 31px 32px);
+  }
+  .log li {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    border-bottom: var(--hair);
+    background: var(--sheet);
+  }
+  .log li:last-child {
+    border-bottom: 0;
+  }
+  .log-date {
+    padding: 18px 18px;
+    border-right: 1.5px solid var(--redline);
+    font: 600 13px/1.6 var(--mono);
+    color: var(--graphite-2);
+  }
+  .log-entry {
+    padding: 16px 22px 18px;
+    font-size: 16.5px;
+    line-height: 1.55;
+  }
+  .log-entry b {
+    display: block;
+    font: 800 17px/1.3 var(--display);
+    margin-bottom: 4px;
+  }
+
+  .notes {
+    margin-top: 36px;
+    border-bottom: var(--hair);
+  }
+
+  .schedule {
+    margin-top: 40px;
+    border: var(--rule);
+    background: var(--sheet);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) 92px;
+    border-bottom: var(--hair);
+  }
+  .row:last-child {
+    border-bottom: 0;
+  }
+  .row > span {
+    padding: 14px 18px;
+    border-right: var(--hair);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .row > span:last-child {
+    border-right: 0;
+  }
+  .row.head {
+    background: var(--vellum-2);
+    border-bottom: var(--rule);
+  }
+  .row.head span {
+    padding: 10px 18px;
+    font: 650 11.5px/1.4 var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .gap {
+    font: 750 16px/1.4 var(--display) !important;
+  }
+  .ref a {
+    font: 600 13px var(--mono);
+  }
+  .aside {
+    margin: 24px 0 0;
+    max-width: 70ch;
+    color: var(--graphite-2);
+    font-style: italic;
+  }
+  .cmds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 36px;
+  }
+
+  .refs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: var(--hair);
+  }
+  .refs li {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 14px 0;
+    border-bottom: var(--hair);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .refs li:target {
+    background: color-mix(in srgb, var(--safety) 25%, transparent);
+  }
+
+  @media (max-width: 760px) {
+    .log li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .log-date {
+      border-right: 0;
+      border-bottom: 1.5px solid var(--redline);
+      padding: 10px 18px;
+    }
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .row.head {
+      display: none;
+    }
+    .row > span {
+      border-right: 0;
+      padding: 6px 18px;
+    }
+    .row > span:first-child {
+      padding-top: 16px;
+    }
+    .row > span:last-child {
+      padding-bottom: 16px;
+    }
+  }
+</style>

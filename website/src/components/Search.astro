@@ -1,0 +1,653 @@
+---
+// The Lookup panel: exact-code lookup (like a parts catalog) on top of full-text search (Pagefind),
+// with results grouped by sheet, section hits drawn as table-of-contents lines, and filters by series.
+import { CATALOG } from '../lib/catalog';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const examples = ['D3', 'T0836', '502', 'E-104', 'SMALLGRID_DB', 'setpoint', 'SPAN port', 'remote access'];
+---
+
+<dialog class="lookup" data-search data-base={base} aria-label="Lookup">
+  <div class="lk">
+    <header class="lk-top">
+      <label class="lk-label" for="lk-q"><span>Lookup</span><small>{CATALOG.length} codes · full text</small></label>
+      <input
+        id="lk-q"
+        type="search"
+        placeholder="Search the set, or type a code: D3, T0836, 502, E-104"
+        autocomplete="off"
+        spellcheck="false"
+        enterkeyhint="go"
+      />
+      <button type="button" class="lk-esc" data-search-close>Esc</button>
+    </header>
+    <div class="lk-body">
+      <aside class="lk-series" aria-label="Filter by series">
+        <p class="label">Series</p>
+        <ul></ul>
+      </aside>
+      <div class="lk-main" aria-live="polite">
+        <section class="lk-exact" hidden>
+          <p class="label lk-h">Exact match</p>
+          <ol></ol>
+        </section>
+        <section class="lk-text" hidden>
+          <p class="label lk-h"><span>Sheets</span><span class="lk-count"></span></p>
+          <ol></ol>
+        </section>
+        <section class="lk-empty">
+          <p class="label lk-h">Look up by code or by words</p>
+          <div class="lk-examples">
+            {examples.map((e) => <button type="button" data-example={e}>{e}</button>)}
+          </div>
+          <dl class="lk-kinds">
+            <div><dt>D1–D8</dt><dd>Detections</dd></div>
+            <div><dt>T0xxx</dt><dd>MITRE ATT&amp;CK for ICS techniques</dd></div>
+            <div><dt>502, 20000…</dt><dd>Ports and protocols</dd></div>
+            <div><dt>E-104, C-203…</dt><dd>Sheet numbers</dd></div>
+            <div><dt>SMALLGRID_*</dt><dd>Settings and commands</dd></div>
+          </dl>
+        </section>
+        <p class="lk-none" hidden>No sheet matches. Try fewer words, or a code such as <b>D6</b>.</p>
+        <p class="lk-note" hidden></p>
+      </div>
+    </div>
+    <footer class="lk-keys">
+      <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+      <span><kbd>↵</kbd> open</span>
+      <span><kbd>esc</kbd> close</span>
+      <span class="lk-share"><a href="#" data-share>Copy link to this lookup</a></span>
+    </footer>
+  </div>
+</dialog>
+<script type="application/json" id="lk-catalog" set:html={JSON.stringify(CATALOG)} />
+
+<style>
+  .lookup {
+    width: min(1080px, 100% - 24px);
+    height: min(760px, 100dvh - 48px);
+    max-width: none;
+    max-height: none;
+    margin: 24px auto auto;
+    padding: 0;
+    border: 2px solid var(--graphite);
+    background: var(--vellum);
+    color: var(--graphite);
+    box-shadow: 12px 12px 0 -2px var(--pencil);
+  }
+  .lookup::backdrop {
+    background-color: color-mix(in srgb, var(--vellum) 72%, transparent);
+    background-image: repeating-linear-gradient(-45deg, var(--pencil-2) 0 1px, transparent 1px 9px);
+  }
+  .lk {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100%;
+  }
+  .lk-top {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr) auto;
+    align-items: stretch;
+    border-bottom: var(--rule);
+  }
+  .lk-label {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 20px;
+    border-right: var(--rule);
+    background: var(--graphite);
+    color: var(--vellum);
+  }
+  .lk-label span {
+    font: 850 22px/1 var(--display);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .lk-label small {
+    font: 500 11px/1.3 var(--mono);
+    opacity: 0.7;
+  }
+  .lk-top input {
+    min-width: 0;
+    height: 76px;
+    padding: 0 22px;
+    border: 0;
+    outline: 0;
+    background: var(--sheet);
+    color: var(--graphite);
+    font: 750 24px var(--display);
+    letter-spacing: -0.01em;
+  }
+  .lk-top input::placeholder {
+    color: var(--graphite-3);
+    font-weight: 500;
+    font-size: 19px;
+  }
+  .lk-top input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .lk-esc {
+    padding: 0 20px;
+    border: 0;
+    border-left: var(--rule);
+    background: var(--vellum);
+    color: var(--graphite);
+    font: 600 12px var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .lk-esc:hover {
+    background: var(--comms);
+    color: #fff;
+  }
+  .lk-body {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    min-height: 0;
+  }
+  .lk-series {
+    border-right: var(--rule);
+    padding: 18px 0;
+    overflow-y: auto;
+  }
+  .lk-series .label {
+    margin: 0 20px 10px;
+  }
+  .lk-series ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .lk-series :global(button) {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 9px 20px;
+    border: 0;
+    background: none;
+    color: var(--graphite-2);
+    font: 650 15px var(--display);
+    text-align: left;
+    cursor: pointer;
+  }
+  .lk-series :global(button:hover) {
+    color: var(--graphite);
+    background: var(--sheet);
+  }
+  .lk-series :global(button[aria-pressed='true']) {
+    color: var(--graphite);
+    background: var(--sheet);
+    box-shadow: inset 4px 0 0 var(--comms);
+  }
+  .lk-series :global(button .n) {
+    font: 500 12px/1.6 var(--mono);
+    color: var(--graphite-3);
+  }
+  .lk-series :global(button:disabled) {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .lk-main {
+    overflow-y: auto;
+    padding: 6px 24px 24px;
+    min-height: 0;
+  }
+  .lk-h {
+    display: flex;
+    justify-content: space-between;
+    margin: 18px 0 10px;
+    padding-bottom: 8px;
+    border-bottom: var(--rule);
+    color: var(--graphite);
+  }
+  .lk-main ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Exact matches: catalog cards */
+  .lk-exact ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+  }
+  .lk-exact :global(a) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 14px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--graphite);
+    background: var(--sheet);
+    color: var(--graphite);
+    text-decoration: none;
+  }
+  .lk-exact :global(.key) {
+    grid-row: span 2;
+    align-self: center;
+    font: 800 22px/1 var(--mono);
+    color: var(--comms);
+  }
+  .lk-exact :global(.kind) {
+    font: 600 10.5px/1.5 var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--graphite-3);
+  }
+  .lk-exact :global(.what) {
+    font: 650 14.5px/1.35 var(--display);
+  }
+
+  /* Full-text hits, grouped by sheet */
+  .lk-text :global(li.hit) {
+    border-bottom: var(--hair);
+    padding: 4px 0 10px;
+  }
+  .lk-text :global(a.page) {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr) auto;
+    gap: 4px 14px;
+    padding: 10px 10px 6px;
+    color: var(--graphite);
+    text-decoration: none;
+  }
+  .lk-text :global(.code) {
+    font: 700 13px/1.7 var(--mono);
+    color: var(--comms);
+  }
+  .lk-text :global(.title) {
+    font: 800 18px/1.35 var(--display);
+  }
+  .lk-text :global(.series) {
+    font: 600 10.5px/2 var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--graphite-3);
+  }
+  .lk-text :global(.excerpt) {
+    grid-column: 2 / -1;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--graphite-2);
+  }
+  .lk-text :global(ol.subs) {
+    margin: 2px 0 0 102px;
+  }
+  .lk-text :global(a.sub) {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 5px 10px 5px 0;
+    color: var(--graphite-2);
+    text-decoration: none;
+    font: 600 14.5px/1.4 var(--display);
+  }
+  .lk-text :global(a.sub .sec) {
+    font: 600 12px var(--mono);
+    color: var(--graphite-3);
+  }
+  .lk-text :global(a.sub .dots) {
+    flex: 1;
+    min-width: 24px;
+    border-bottom: 2px dotted var(--pencil);
+    transform: translateY(-4px);
+  }
+  .lk-text :global(a.sub .go) {
+    font: 600 11px var(--mono);
+    color: var(--graphite-3);
+  }
+  .lk-main :global(a[aria-selected='true']) {
+    background: var(--sheet);
+    box-shadow: inset 4px 0 0 var(--comms);
+    outline: 0;
+  }
+  .lk-exact :global(a[aria-selected='true']) {
+    border-color: var(--comms);
+    box-shadow: inset 0 0 0 1.5px var(--comms);
+  }
+  .lk-main :global(a[aria-selected='true'] .go),
+  .lk-main :global(a[aria-selected='true'] .sec) {
+    color: var(--comms);
+  }
+  .lk-main :global(a:hover) {
+    background: var(--sheet);
+  }
+  .lk-main :global(mark) {
+    background: var(--safety);
+    color: #16191c;
+    padding: 0 2px;
+  }
+
+  /* Empty state */
+  .lk-examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .lk-examples button {
+    padding: 8px 12px;
+    border: 1.5px solid var(--graphite);
+    background: var(--sheet);
+    color: var(--graphite);
+    font: 600 14px var(--mono);
+    cursor: pointer;
+  }
+  .lk-examples button:hover {
+    background: var(--graphite);
+    color: var(--vellum);
+  }
+  .lk-kinds {
+    margin: 26px 0 0;
+    border-top: var(--hair);
+  }
+  .lk-kinds div {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 16px;
+    padding: 9px 0;
+    border-bottom: var(--hair);
+  }
+  .lk-kinds dt {
+    font: 600 14px var(--mono);
+    color: var(--comms);
+  }
+  .lk-kinds dd {
+    margin: 0;
+    font-size: 15.5px;
+  }
+  .lk-none,
+  .lk-note {
+    margin: 22px 0 0;
+    font-size: 16px;
+    color: var(--graphite-2);
+  }
+  .lk-note {
+    font: 500 12.5px var(--mono);
+    color: var(--graphite-3);
+  }
+
+  .lk-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    align-items: center;
+    padding: 10px 20px;
+    border-top: var(--rule);
+    background: var(--vellum-2);
+    font: 500 12px var(--mono);
+    color: var(--graphite-2);
+  }
+  .lk-keys kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 4px;
+    margin-right: 4px;
+    border: 1px solid var(--graphite-3);
+    background: var(--sheet);
+    font: 600 11px var(--mono);
+  }
+  .lk-share {
+    margin-left: auto;
+  }
+  .lk-share a {
+    color: var(--graphite-2);
+  }
+
+  @media (max-width: 760px) {
+    .lookup {
+      width: 100%;
+      height: 100dvh;
+      margin: 0;
+      border: 0;
+      box-shadow: none;
+    }
+    .lk-top {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .lk-label {
+      display: none;
+    }
+    .lk-top input {
+      height: 64px;
+      font-size: 19px;
+    }
+    .lk-body {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    .lk-series {
+      border-right: 0;
+      border-bottom: var(--rule);
+      padding: 8px 0;
+      overflow-x: auto;
+    }
+    .lk-series .label {
+      display: none;
+    }
+    .lk-series ul {
+      display: flex;
+    }
+    .lk-series :global(button) {
+      white-space: nowrap;
+      gap: 8px;
+      padding: 8px 14px;
+    }
+    .lk-main {
+      padding: 0 16px 16px;
+    }
+    .lk-text :global(a.page) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .lk-text :global(.excerpt) {
+      grid-column: 1;
+    }
+    .lk-text :global(ol.subs) {
+      margin-left: 10px;
+    }
+    .lk-keys span:not(.lk-share) {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  type Entry = { key: string; aliases?: string[]; kind: string; label: string; href: string };
+  type Sub = { title: string; url: string; excerpt: string };
+  type Data = { url: string; excerpt: string; meta: { title?: string; code?: string; series?: string }; sub_results?: Sub[] };
+  type Response = {
+    results: { data: () => Promise<Data> }[];
+    totalFilters?: Record<string, Record<string, number>>;
+  };
+  type Pagefind = {
+    options: (o: object) => Promise<void>;
+    filters: () => Promise<Record<string, Record<string, number>>>;
+    debouncedSearch: (q: string, o?: object, ms?: number) => Promise<Response | null>;
+  };
+
+  const SERIES = ['Start here', 'Engine', 'Community', 'Reference', 'Project', 'Site'];
+  const dialog = document.querySelector<HTMLDialogElement>('[data-search]')!;
+  const input = dialog.querySelector<HTMLInputElement>('#lk-q')!;
+  const exact = dialog.querySelector<HTMLElement>('.lk-exact')!;
+  const text = dialog.querySelector<HTMLElement>('.lk-text')!;
+  const empty = dialog.querySelector<HTMLElement>('.lk-empty')!;
+  const none = dialog.querySelector<HTMLElement>('.lk-none')!;
+  const note = dialog.querySelector<HTMLElement>('.lk-note')!;
+  const seriesList = dialog.querySelector<HTMLUListElement>('.lk-series ul')!;
+  const base = dialog.dataset.base!;
+  const catalog = JSON.parse(document.getElementById('lk-catalog')!.textContent!) as Entry[];
+  let pagefind: Pagefind | null = null;
+  let series = '';
+  let selected = -1;
+  let run = 0;
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const norm = (s: string) => s.trim().toUpperCase().replace(/\s+/g, ' ');
+
+  async function load(): Promise<Pagefind | null> {
+    if (pagefind) return pagefind;
+    try {
+      pagefind = (await import(/* @vite-ignore */ `${base}pagefind/pagefind.js`)) as Pagefind;
+      await pagefind.options({ baseUrl: base, excerptLength: 22 });
+    } catch {
+      note.hidden = false;
+      note.textContent = 'Full-text search runs on the built site (npm run build && npm run preview). Code lookup works here.';
+    }
+    return pagefind;
+  }
+
+  function lookup(q: string): Entry[] {
+    const Q = norm(q);
+    if (!Q) return [];
+    const exactHits: Entry[] = [];
+    const prefixHits: Entry[] = [];
+    for (const e of catalog) {
+      const keys = [e.key, ...(e.aliases ?? [])].map(norm);
+      if (keys.includes(Q)) exactHits.push(e);
+      else if (Q.length >= 2 && keys.some((k) => k.startsWith(Q))) prefixHits.push(e);
+    }
+    return [...exactHits, ...prefixHits].slice(0, 6);
+  }
+
+  function renderSeries(counts: Record<string, number> | null) {
+    const total = counts ? Object.values(counts).reduce((a, b) => a + b, 0) : 0;
+    const items = [['', 'All', total], ...SERIES.map((s) => [s, s, counts?.[s] ?? 0])] as [string, string, number][];
+    seriesList.innerHTML = items
+      .map(
+        ([value, label, n]) =>
+          `<li><button type="button" data-series="${esc(value)}" aria-pressed="${value === series}" ${counts && !n && value !== series ? 'disabled' : ''}>` +
+          `<span>${esc(label)}</span><span class="n">${counts ? n : ''}</span></button></li>`,
+      )
+      .join('');
+  }
+
+  function links() {
+    return [...dialog.querySelectorAll<HTMLAnchorElement>('.lk-main a[data-hit]')].filter((a) => a.offsetParent !== null);
+  }
+
+  function select(i: number) {
+    const all = links();
+    if (!all.length) return;
+    selected = (i + all.length) % all.length;
+    all.forEach((a, n) => a.setAttribute('aria-selected', String(n === selected)));
+    all[selected].scrollIntoView({ block: 'nearest' });
+  }
+
+  async function update() {
+    const q = input.value;
+    const mine = ++run;
+    selected = -1;
+    const hits = lookup(q);
+    exact.hidden = !hits.length;
+    exact.querySelector('ol')!.innerHTML = hits
+      .map(
+        (e) =>
+          `<li><a data-hit href="${esc(e.href)}"><span class="key">${esc(e.key)}</span>` +
+          `<span class="kind">${esc(e.kind)}</span><span class="what">${esc(e.label)}</span></a></li>`,
+      )
+      .join('');
+    empty.hidden = !!q.trim();
+    none.hidden = true;
+    if (!q.trim()) {
+      text.hidden = true;
+      renderSeries(null);
+      return;
+    }
+    const pf = await load();
+    if (!pf || mine !== run) return;
+    // Pagefind only counts filter values when a filter is given: "All" is an any-of over every series.
+    const search = await pf.debouncedSearch(q, { filters: { series: series || { any: SERIES } } }, 140);
+    if (!search || mine !== run) return;
+    renderSeries(search.totalFilters?.series ?? null);
+    const pages = await Promise.all(search.results.slice(0, 12).map((r) => r.data()));
+    if (mine !== run) return;
+    text.hidden = !pages.length;
+    none.hidden = !!pages.length || !!hits.length;
+    text.querySelector('.lk-count')!.textContent = `${search.results.length} found`;
+    text.querySelector('ol')!.innerHTML = pages
+      .map((p) => {
+        const subs = (p.sub_results ?? []).filter((s) => s.url.includes('#')).slice(0, 3);
+        return (
+          `<li class="hit"><a data-hit class="page" href="${esc(p.url)}">` +
+          `<span class="code">${esc(p.meta.code ?? '—')}</span><span class="title">${esc(p.meta.title ?? p.url)}</span>` +
+          `<span class="series">${esc(p.meta.series ?? '')}</span><span class="excerpt">${p.excerpt}</span></a>` +
+          (subs.length
+            ? `<ol class="subs">${subs
+                .map(
+                  (s) =>
+                    `<li><a data-hit class="sub" href="${esc(s.url)}"><span class="sec">§</span><span>${esc(s.title)}</span>` +
+                    `<span class="dots"></span><span class="go">open ▸</span></a></li>`,
+                )
+                .join('')}</ol>`
+            : '') +
+          `</li>`
+        );
+      })
+      .join('');
+  }
+
+  function open(q?: string) {
+    if (!dialog.open) dialog.showModal();
+    if (q !== undefined) input.value = q;
+    input.focus();
+    input.select();
+    load();
+    update();
+  }
+
+  input.addEventListener('input', update);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') select(selected + 1);
+    else if (e.key === 'ArrowUp') select(selected - 1);
+    else if (e.key === 'Enter') {
+      const all = links();
+      (all[selected] ?? all[0])?.click();
+    } else return;
+    e.preventDefault();
+  });
+  seriesList.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-series]');
+    if (!b) return;
+    series = b.dataset.series!;
+    update();
+    input.focus();
+  });
+  dialog.querySelectorAll<HTMLButtonElement>('[data-example]').forEach((b) =>
+    b.addEventListener('click', () => {
+      input.value = b.dataset.example!;
+      update();
+      input.focus();
+    }),
+  );
+  dialog.querySelector('[data-share]')!.addEventListener('click', async (e) => {
+    e.preventDefault();
+    const link = new URL(location.href);
+    link.hash = '';
+    link.searchParams.set('lookup', input.value.trim());
+    await navigator.clipboard.writeText(link.href);
+    (e.target as HTMLElement).textContent = 'Link copied';
+    setTimeout(() => ((e.target as HTMLElement).textContent = 'Copy link to this lookup'), 1500);
+  });
+  dialog.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a[data-hit]')) dialog.close();
+    else if (e.target === dialog) dialog.close();
+  });
+  dialog.querySelector('[data-search-close]')!.addEventListener('click', () => dialog.close());
+
+  document.querySelectorAll('[data-search-open]').forEach((b) =>
+    b.addEventListener('click', () => open((b as HTMLElement).dataset.searchOpen || undefined)),
+  );
+  document.addEventListener('keydown', (e) => {
+    const typing = (e.target as HTMLElement).closest('input, textarea, select, [contenteditable]');
+    if ((e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
+      e.preventDefault();
+      open();
+    }
+  });
+
+  const initial = new URLSearchParams(location.search).get('lookup');
+  if (initial) open(initial);
+</script>

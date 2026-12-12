@@ -6,6 +6,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](engine/pyproject.toml)
 [![MITRE ATT&CK for ICS](https://img.shields.io/badge/MITRE%20ATT%26CK-ICS-red)](https://attack.mitre.org/matrices/ics/)
+[![Docs](https://img.shields.io/badge/docs-website-0b5cad)](https://alissonpelizaro.github.io/smallgrid/)
+
+**Website and full documentation: [alissonpelizaro.github.io/smallgrid](https://alissonpelizaro.github.io/smallgrid/)**
 
 Most of the roughly 50,000 community water systems in the United States serve small towns. They run
 SCADA, PLCs and remote access like any large utility, but they have no security team, and the
@@ -22,6 +25,7 @@ you what to do next, in plain language.
 | --- | --- | --- |
 | [**engine/**](engine/) | Passive OT/ICS network monitoring. Reads network captures, decodes Modbus/TCP and DNP3, builds an asset inventory, learns normal behavior and raises alerts mapped to MITRE ATT&CK for ICS. Never sends a packet to your equipment. | v0.1, capture files |
 | [**community/**](community/) | Free web self-check that needs no hardware: a guided assessment based on the EPA/CISA/FBI *Top Cyber Actions for Securing Water Systems*, a passive internet exposure check, and printable incident response plan, tabletop exercise and board report. | v0.1 |
+| [**website/**](website/) | The [project website and documentation](https://alissonpelizaro.github.io/smallgrid/), built with Astro and Pagefind and deployed to GitHub Pages. | live |
 
 ## Try it in two minutes
 

@@ -1,0 +1,52 @@
+---
+// The SmallGrid mark is an ISA instrument bubble: a circle split by a solid line, the P&ID symbol for an
+// instrument mounted on the main control panel. Tag "SG" on top, a water line below.
+interface Props {
+  size?: number;
+  wordmark?: boolean;
+}
+const { size = 34, wordmark = true } = Astro.props;
+---
+
+<span class="logo">
+  <svg width={size} height={size} viewBox="0 0 36 36" aria-hidden="true">
+    <circle cx="18" cy="18" r="16.2" class="ring"></circle>
+    <path d="M1.8 18h32.4" class="bar"></path>
+    <text x="18" y="14.6" text-anchor="middle" class="tag">SG</text>
+    <path d="M9.5 25.2q2.1-2.2 4.25 0t4.25 0t4.25 0t4.25 0" class="wave"></path>
+  </svg>
+  {wordmark && <span class="word">SmallGrid</span>}
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    color: var(--graphite);
+  }
+  .ring {
+    fill: var(--vellum);
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  .bar {
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  .tag {
+    font: 700 10.5px var(--mono);
+    fill: currentColor;
+    letter-spacing: 0.02em;
+  }
+  .wave {
+    fill: none;
+    stroke: var(--potable);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .word {
+    font: 850 21px/1 var(--display);
+    letter-spacing: -0.01em;
+  }
+</style>
