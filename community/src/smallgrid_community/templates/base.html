@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}SmallGrid Community{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="{% if org %}/a/{{ org.token }}{% else %}/{% endif %}">SmallGrid <span>Community</span></a>
+  {% if org %}
+  <nav>
+    <a href="/a/{{ org.token }}">Overview</a>
+    <a href="/a/{{ org.token }}/assess/1">Self-check</a>
+    <a href="/a/{{ org.token }}/exposure">Internet exposure</a>
+    <a href="/a/{{ org.token }}/contacts">Contacts</a>
+    <a href="/a/{{ org.token }}/settings">Settings</a>
+  </nav>
+  {% endif %}
+</header>
+<main>
+{% if notice %}<p class="notice">{{ notice }}</p>{% endif %}
+{% block content %}{% endblock %}
+</main>
+<footer>
+  <p><strong>In an emergency:</strong> {{ cisa }}</p>
+  <p>SmallGrid Community {{ version }} · Free for water and wastewater utilities · We never scan or connect to your equipment.</p>
+</footer>
+</body>
+</html>

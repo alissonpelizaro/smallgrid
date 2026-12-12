@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ action.title }} · SmallGrid Community{% endblock %}
+{% block content %}
+<p class="step">Step {{ action.number }} of {{ A.ACTIONS|length }}</p>
+<h1>{{ action.title }}</h1>
+<p class="lead">{{ action.why }}</p>
+<form method="post" class="stack">
+  {% for q in questions %}
+  <fieldset class="question">
+    <legend>{{ q.text }}</legend>
+    {% for k, v in A.ANSWERS.items() %}
+    <label class="choice"><input type="radio" name="{{ q.id }}" value="{{ k }}" {% if org.answers.get(q.id) == k %}checked{% endif %}> {{ v }}</label>
+    {% endfor %}
+    {% if org.answers.get(q.id) and org.answers.get(q.id) != "yes" %}
+    <p class="fix"><strong>What to do:</strong> {{ q.fix }} <span class="hint">({{ q.effort }})</span></p>
+    {% endif %}
+  </fieldset>
+  {% endfor %}
+  <div class="nav-buttons">
+    {% if action.number > 1 %}<a class="button" href="/a/{{ org.token }}/assess/{{ action.number - 1 }}">Back</a>{% endif %}
+    <button class="primary">Save and continue</button>
+  </div>
+</form>
+{% endblock %}

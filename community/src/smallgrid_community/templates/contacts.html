@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Emergency contacts · SmallGrid Community{% endblock %}
+{% block content %}
+<h1>Emergency contacts</h1>
+<p class="lead">Who to call during a cyber incident. These go into your incident response plan and your tabletop exercise. Write a name and a phone number that works at night.</p>
+<form method="post" class="stack card">
+  {% for key, label, hint in D.CONTACT_FIELDS %}
+  <label>{{ label }} <span class="hint">{{ hint }}</span>
+    <input name="{{ key }}" value="{{ org.contacts.get(key, '') }}" maxlength="200"></label>
+  {% endfor %}
+  <p><strong>Always included:</strong> {{ cisa }}</p>
+  <button class="primary">Save contacts</button>
+</form>
+{% endblock %}

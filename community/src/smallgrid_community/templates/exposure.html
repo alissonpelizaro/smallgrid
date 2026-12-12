@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Internet exposure · SmallGrid Community{% endblock %}
+{% block content %}
+<h1>What can the internet see at your plant?</h1>
+<p class="lead">Attackers use search engines that catalog every device on the internet. We look up your address in the same data, so you see what they see. We never scan or connect to your equipment.</p>
+
+{% if not enabled %}
+  <p class="notice">The exposure check is turned off on this server.</p>
+{% else %}
+<section class="card">
+  <h2>Your address</h2>
+  {% if seen_public %}
+    <p>From where you are now, your internet address is <code>{{ seen }}</code>.</p>
+    <p class="hint">Use a computer at the plant, on the plant's normal internet connection. We only check addresses you visit this page from: that is how we know the address is yours.</p>
+    <form method="post"><button class="primary">Check this address</button></form>
+  {% else %}
+    <p>We see <code>{{ seen }}</code>, which is a private address. Open this page from a computer at the plant that uses the plant's internet connection (not a phone on cellular data).</p>
+  {% endif %}
+  {% if org.ips %}
+  <p>Addresses you checked before:</p>
+  <ul class="ips">
+  {% for ip in org.ips %}
+    <li><code>{{ ip }}</code> <form method="post" class="inline"><input type="hidden" name="ip" value="{{ ip }}"><button>Check again</button></form></li>
+  {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endif %}
+
+{% for ip, check in exposure.latest.items() %}
+<section class="card">
+  <h2>Results for <code>{{ ip }}</code> <span class="hint">· {{ check.ts|date }} · source: {{ check.source }}</span></h2>
+  {% for f in check.findings %}
+  <article class="finding {{ f.severity }}">
+    <h3><span class="sev">{{ f.severity|upper }}</span> {{ f.title }}</h3>
+    <p>{{ f.what }}</p>
+    <p><strong>What to do:</strong> {{ f.fix }}</p>
+    {% if f.cves %}<p class="hint">{{ f.cves|join(", ") }}</p>{% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endfor %}
+
+{% if history %}
+<details class="card"><summary>Check history</summary>
+<table><thead><tr><th>Date</th><th>Address</th><th>Result</th></tr></thead><tbody>
+{% for c in history %}<tr><td>{{ c.ts|date }}</td><td><code>{{ c.ip }}</code></td><td>{% if c.error %}Failed: {{ c.error }}{% else %}{{ c.findings|selectattr("severity", "in", ["critical", "high"])|list|length }} urgent, {{ c.findings|length }} total{% endif %}</td></tr>{% endfor %}
+</tbody></table>
+</details>
+{% endif %}
+<p class="hint">Want a monthly re-check by email? Add your email in <a href="/a/{{ org.token }}/settings">Settings</a>.</p>
+{% endblock %}

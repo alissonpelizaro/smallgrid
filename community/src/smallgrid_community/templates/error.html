@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+{% if code == 404 %}
+<h1>Page not found</h1>
+<p>This link does not exist or its data was deleted. <a href="/">Start a new check</a>.</p>
+{% else %}
+<h1>Something went wrong</h1>
+<p>Please try again. <a href="/">Back to the start</a>.</p>
+{% endif %}
+{% endblock %}

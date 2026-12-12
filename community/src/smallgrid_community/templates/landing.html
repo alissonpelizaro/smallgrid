@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>A free cybersecurity check for small water systems</h1>
+  <p class="lead">In about 20 minutes, find out what to fix first, see what the internet can see at your plant, and print an incident response plan your staff can use. No hardware. No account. No security background needed.</p>
+  <ul class="ticks">
+    <li>Built on the EPA, CISA and FBI <em>Top Cyber Actions for Securing Water Systems</em></li>
+    <li>Checks your internet exposure without ever touching your equipment</li>
+    <li>Gives you a plan, a tabletop exercise and a one-page report for your board</li>
+  </ul>
+</section>
+<section class="card">
+  <h2>Start</h2>
+  <p>Tell us a little about your system. You will get a private link: bookmark it, it is the only way back to your results.</p>
+  <form method="post" action="/start" class="stack">
+    {% include "_profile_fields.html" %}
+    <button class="primary">Start my check</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,6 @@
+<table class="contacts"><tbody>
+{% for key, label, hint in D.CONTACT_FIELDS %}
+<tr><th>{{ label }}</th><td>{{ org.contacts.get(key) or "______________________________" }}</td></tr>
+{% endfor %}
+<tr><th>CISA (24/7)</th><td>report@cisa.gov · 1-888-282-0870</td></tr>
+</tbody></table>

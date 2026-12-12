@@ -1,0 +1,24 @@
+{% set p = profile or {} %}
+<label>Utility name <span class="hint">(optional)</span>
+  <input name="name" value="{{ p.name or '' }}" maxlength="120" autocomplete="organization"></label>
+<div class="row">
+  <label>State
+    <select name="state"><option value="">Choose…</option>
+    {% for s in A.STATES %}<option {% if p.state == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select></label>
+  <label>People served
+    <input name="population" inputmode="numeric" value="{{ p.population or '' }}" placeholder="e.g. 2500"></label>
+</div>
+<fieldset><legend>What do you run?</legend>
+  {% for k, v in A.SYSTEM_TYPES.items() %}<label class="choice"><input type="radio" name="system_type" value="{{ k }}" {% if p.system_type == k %}checked{% endif %}> {{ v }}</label>{% endfor %}
+</fieldset>
+<fieldset><legend>Is your control system (SCADA, HMI, PLCs) connected to a computer network?</legend>
+  {% for k, v in A.YES_NO.items() %}<label class="choice"><input type="radio" name="has_scada" value="{{ k }}" {% if p.has_scada == k %}checked{% endif %}> {{ v }}</label>{% endfor %}
+</fieldset>
+<fieldset><legend>Does anyone (staff, integrator, vendor) connect to it remotely?</legend>
+  {% for k, v in A.YES_NO.items() %}<label class="choice"><input type="radio" name="remote_access" value="{{ k }}" {% if p.remote_access == k %}checked{% endif %}> {{ v }}</label>{% endfor %}
+</fieldset>
+<label>If the computers stopped, how long could you run the plant by hand?
+  <select name="manual_hours">
+  {% for k, v in A.MANUAL_HOURS.items() %}<option value="{{ k }}" {% if p.manual_hours == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+  </select></label>

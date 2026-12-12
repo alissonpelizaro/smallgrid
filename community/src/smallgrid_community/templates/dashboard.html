@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ org.name }} · SmallGrid Community{% endblock %}
+{% block content %}
+<h1>{{ org.name }}</h1>
+<p class="bookmark">Bookmark this page. This private link is the only way back to your results: <code>{{ request.url }}</code></p>
+
+<section class="card">
+  <h2>Self-check: {{ done }} of {{ total }} questions answered</h2>
+  <progress value="{{ done }}" max="{{ total }}"></progress>
+  <ol class="actions">
+  {% for a in A.ACTIONS %}{% set st = status_of(a, org.profile, org.answers) %}
+    <li><a href="/a/{{ org.token }}/assess/{{ a.number }}">{{ a.title }}</a> <span class="chip {{ st }}">{{ {"done": "Done", "partial": "In progress", "todo": "Needs work", "unanswered": "Not answered"}[st] }}</span></li>
+  {% endfor %}
+  </ol>
+  <a class="button primary" href="/a/{{ org.token }}/assess/1">{% if done %}Review answers{% else %}Start the self-check{% endif %}</a>
+</section>
+
+<section class="card">
+  <h2>Internet exposure</h2>
+  {% if not exposure.checked %}
+    <p>Find out what attackers can see from the internet at your plant's address.</p>
+    <a class="button primary" href="/a/{{ org.token }}/exposure">Check my exposure</a>
+  {% elif exposure.urgent %}
+    <p class="bad"><strong>{{ exposure.urgent }} urgent finding{{ "s" if exposure.urgent > 1 }}.</strong> Something at your address is open to the internet and should be closed.</p>
+    <a class="button primary" href="/a/{{ org.token }}/exposure">See what to fix</a>
+  {% else %}
+    <p class="good">No urgent findings at your checked address{{ "es" if exposure.latest|length > 1 }}.</p>
+    <a class="button" href="/a/{{ org.token }}/exposure">See details</a>
+  {% endif %}
+</section>
+
+{% if priorities %}
+<section class="card">
+  <h2>What to fix first</h2>
+  <ol class="fixes">
+  {% for action, q, ans in priorities %}
+    <li><strong>{{ q.fix }}</strong><br><span class="hint">{{ action.title }} · you answered “{{ A.ANSWERS[ans] }}” · {{ q.effort }}</span></li>
+  {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Your documents</h2>
+  <ul class="docs">
+    <li><a href="/a/{{ org.token }}/contacts">Emergency contacts</a> <span class="hint">fill these in first, they go into every document</span></li>
+    <li><a href="/a/{{ org.token }}/plan">Cyber incident response plan</a> <span class="hint">print it and keep it at the plant</span></li>
+    <li><a href="/a/{{ org.token }}/tabletop">Tabletop exercise</a> <span class="hint">one hour, practice the plan with your team</span></li>
+    <li><a href="/a/{{ org.token }}/report">Report for your board or council</a> <span class="hint">one page, with priorities and free help</span></li>
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Cybersecurity report · {{ org.name }}{% endblock %}
+{% block content %}
+<div class="noprint actions-bar"><button data-print class="primary">Print this report</button></div>
+<article class="doc">
+<h1>Cybersecurity status</h1>
+<p class="sub">{{ org.name }}{% if org.profile.state %} · {{ org.profile.state }}{% endif %}{% if org.profile.population %} · serves {{ "{:,}".format(org.profile.population) }} people{% endif %} · {{ today }}</p>
+
+<h2>Summary</h2>
+<p>We checked our utility against the eight <em>Top Cyber Actions for Securing Water Systems</em> published by EPA, CISA and the FBI{% if exposure.checked %}, and looked at what the internet can see at our address{% endif %}. {{ done }} of {{ total }} questions are answered.</p>
+{% if exposure.urgent %}
+<p class="bad"><strong>Urgent:</strong> {{ exposure.urgent }} finding{{ "s" if exposure.urgent > 1 }} at our internet address should be closed now (details below).</p>
+{% endif %}
+
+<h2>The eight actions</h2>
+<table><thead><tr><th>Action</th><th>Status</th></tr></thead><tbody>
+{% for a in A.ACTIONS %}{% set st = status_of(a, org.profile, org.answers) %}
+<tr><td>{{ a.number }}. {{ a.title }}</td><td><span class="chip {{ st }}">{{ {"done": "Done", "partial": "In progress", "todo": "Needs work", "unanswered": "Not assessed"}[st] }}</span></td></tr>
+{% endfor %}
+</tbody></table>
+
+{% if exposure.checked %}
+<h2>Internet exposure</h2>
+<p>Critical: {{ exposure.counts.critical }} · High: {{ exposure.counts.high }} · Medium: {{ exposure.counts.medium }}</p>
+<ul>{% for f in exposure.findings if f.severity in ("critical", "high") %}<li><strong>{{ f.title }}.</strong> {{ f.fix }}</li>{% endfor %}</ul>
+{% endif %}
+
+{% if priorities %}
+<h2>Priorities</h2>
+<ol>{% for action, q, ans in priorities %}<li>{{ q.fix }} <span class="hint">({{ q.effort }})</span></li>{% endfor %}</ol>
+{% endif %}
+
+<h2>Free help available</h2>
+<ul>
+  <li><strong>CISA Cyber Hygiene:</strong> free weekly scanning of our internet-facing addresses (email vulnerability@cisa.dhs.gov).</li>
+  <li><strong>EPA and CISA:</strong> free cybersecurity assessments and technical assistance for water systems.</li>
+  <li><strong>State rural water association:</strong> training and, through the National Rural Water Association, access to free programs for small systems.</li>
+</ul>
+
+<h2>Funding</h2>
+<p>Many of the priorities above cost little or nothing. For larger projects, ask the state about cybersecurity eligibility under the Drinking Water State Revolving Fund and about the State and Local Cybersecurity Grant Program (availability varies by state and year).</p>
+<p class="hint">Prepared with SmallGrid Community. Answers are self-reported by the utility; the exposure check uses passive internet search data.</p>
+</article>
+{% endblock %}

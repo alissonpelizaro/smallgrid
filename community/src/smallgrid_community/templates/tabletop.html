@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Tabletop exercise · {{ org.name }}{% endblock %}
+{% block content %}
+<div class="noprint actions-bar">
+  <button data-print class="primary">Print this exercise</button>
+  <span>Other scenarios:
+  {% for s in options %}{% if s.id != scenario.id %}<a href="?scenario={{ s.id }}">{{ s.title }}</a>{% if not loop.last %} · {% endif %}{% endif %}{% endfor %}
+  </span>
+</div>
+<article class="doc">
+<h1>Tabletop exercise: {{ scenario.title }}</h1>
+<p class="sub">{{ org.name }} · about 60 minutes</p>
+
+<h2>How to run it</h2>
+<ul>
+  <li>Bring the operators, the manager and, by phone if needed, your integrator or IT provider. Have your incident response plan on the table.</li>
+  <li>One person reads each step aloud and asks the questions. Everyone answers as if it were real. There are no wrong answers and no blame: the goal is to find gaps before a real incident does.</li>
+  <li>Write down every gap you find. At the end, pick the three most important ones and give each an owner and a date.</li>
+</ul>
+
+<h2>The situation</h2>
+<p>{{ scenario.situation }}</p>
+
+<h2>What happens next</h2>
+<table><thead><tr><th>Time</th><th>Event</th></tr></thead><tbody>
+{% for t, text in scenario.injects %}<tr><td>{{ t }}</td><td>{{ text }}</td></tr>{% endfor %}
+</tbody></table>
+
+<h2>Questions for the team</h2>
+<ol>{% for q in scenario.questions %}<li>{{ q }}</li>{% endfor %}</ol>
+
+<h2>What a good response looks like</h2>
+<ul>{% for g in scenario.good_signs %}<li>{{ g }}</li>{% endfor %}</ul>
+
+<h2>Your contacts</h2>
+{% include "_contacts_table.html" %}
+
+<h2>Gaps found</h2>
+<table class="blank"><thead><tr><th>Gap</th><th>Owner</th><th>Due date</th></tr></thead>
+<tbody>{% for _ in range(3) %}<tr><td>&nbsp;</td><td></td><td></td></tr>{% endfor %}</tbody></table>
+<p class="hint">After the exercise, answer “Yes” to “Have you practiced the plan” in step 5 of the self-check.</p>
+</article>
+{% endblock %}
